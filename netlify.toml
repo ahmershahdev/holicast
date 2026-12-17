@@ -1,0 +1,8 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+[build]
+command = "python -m pip install --only-binary=:all: 'mkdocs==1.6.1' 'filelock==4.6.1' && python scripts/build_site.py"
+publish = "site"
+
+[build.environment]
+PYTHON_VERSION = "3.12"
