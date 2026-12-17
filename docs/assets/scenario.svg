@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 260" role="img" aria-labelledby="title desc">
+  <title id="title">Illustrative forecast near a moving holiday</title><desc id="desc">Three candidate curves diverge around the holiday and converge again.</desc>
+  <g stroke="#86a595" stroke-opacity=".32"><path d="M30 40H450M30 90H450M30 140H450M30 190H450"/><path d="M110 25V205M190 25V205M270 25V205M350 25V205" stroke-dasharray="3 6"/></g>
+  <path d="M30 140C80 128 100 154 145 134S180 30 210 39 263 140 300 135 400 113 450 127L450 158C400 144 333 169 300 170S260 218 220 206 165 181 145 165 70 164 30 168Z" fill="#d6f276" opacity=".12"/>
+  <g fill="none" stroke-linecap="round" stroke-width="2"><path d="M30 151C90 138 115 161 145 144S175 63 204 64 253 153 300 151 405 125 450 143" stroke="#8fb9a4" stroke-dasharray="5 5"/><path d="M30 151C90 138 115 161 152 144S200 88 229 80 274 156 310 151 405 125 450 143" stroke="#f5f4ed" stroke-opacity=".7"/><path d="M30 151C90 138 115 161 162 146S210 123 247 92 286 157 323 151 405 125 450 143" stroke="#d6f276" stroke-width="3"/></g>
+  <g fill="#c0d5c4" font-family="Arial,sans-serif" font-size="12"><text x="30" y="235">Before</text><text x="205" y="235">Holiday window</text><text x="414" y="235">After</text></g>
+</svg>

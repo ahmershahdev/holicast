@@ -1,0 +1,12 @@
+# HoliCast
+
+> Open-source calendar-aware time series forecasting tools.
+
+- [Getting started](https://holicast.ahmershah.dev/guide/)
+- [API reference](https://holicast.ahmershah.dev/api/)
+- [Benchmarks](https://holicast.ahmershah.dev/benchmarks/)
+- [Data sources](https://holicast.ahmershah.dev/data/)
+- [Security model](https://holicast.ahmershah.dev/security/)
+- [Roadmap](https://holicast.ahmershah.dev/roadmap/)
+- [Project portfolio](https://holicast.ahmershah.dev/portfolio/)
+- [Repository](https://github.com/ahmershahdev/holicast)
