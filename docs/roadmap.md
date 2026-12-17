@@ -30,10 +30,10 @@ Target: 2027-03-14. An honest answer to: do these features help, and where?
 Target: 2027-04-11. Forecasts that know a holiday may move.
 
 - [ ] Measure past differences between estimated and confirmed Eid dates per country
-- [ ] `UncertainHoliday`: candidate dates with weights learned from that history
-- [ ] Scenario wrapper that returns a probabilistic forecast through skpro
+- [x] `UncertainHoliday`: candidate dates with weights learned from that history
+- [x] Scenario wrapper that returns a probabilistic forecast through skpro
 - [ ] Check calibration: do 90% intervals cover 90% of holiday days?
-- [ ] Re-forecast when a date is confirmed, and show how the interval narrows
+- [x] Re-forecast when a date is confirmed, and show how the interval narrows
 
 ## M4 Shared effects and markets
 

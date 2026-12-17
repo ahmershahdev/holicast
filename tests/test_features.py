@@ -4,9 +4,11 @@ import pandas as pd
 import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
+from skpro.distributions import Normal
 
-from holicast import BridgeDays, HolidayDistance, RamadanPhase
+from holicast import BridgeDays, HolidayDistance, RamadanPhase, UncertainHoliday
 from holicast.calendars import CalendarDate, observations_as_of
+from holicast.uncertainty import DateRevision, ScenarioForecaster, date_scenarios, normal_mixture
 
 
 def frame(start, periods=24, freq="D", tz=None):
@@ -15,7 +17,7 @@ def frame(start, periods=24, freq="D", tz=None):
 
 @pytest.mark.parametrize(
     "transformer",
-    [BridgeDays(), HolidayDistance(), RamadanPhase()],
+    [BridgeDays(), HolidayDistance(), RamadanPhase(), UncertainHoliday()],
 )
 def test_schema_horizon(transformer):
     train = frame("2024-01-01")
@@ -34,7 +36,7 @@ def test_hourly_local_dates():
 
 @pytest.mark.parametrize(
     "transformer",
-    [BridgeDays(), HolidayDistance(), RamadanPhase()],
+    [BridgeDays(), HolidayDistance(), RamadanPhase(), UncertainHoliday()],
 )
 def test_categorical_datetime_input(transformer):
     X = frame("2024-12-25", 4)
@@ -77,3 +79,56 @@ def test_distance_bounds(window):
     assert result[["days_since", "days_until"]].ge(0).all().all()
     assert result[["days_since", "days_until"]].le(window + 1).all().all()
     assert (result["holiday"] == (result["days_until"] == 0)).all()
+
+
+def test_revision_history_counts_each_event_once():
+    historical = date(2024, 4, 10)
+    first = DateRevision(historical, historical, date(2024, 4, 9))
+    revised = DateRevision(historical, date(2024, 4, 11), date(2024, 4, 10))
+    estimated = date(2025, 3, 30)
+    cutoff = date(2025, 3, 1)
+    assert date_scenarios(estimated, cutoff, (first, revised)) == date_scenarios(
+        estimated, cutoff, (revised,)
+    )
+
+
+def test_future_revision_excluded():
+    estimate = date(2025, 3, 30)
+    cutoff = date(2025, 3, 1)
+    future = DateRevision(date(2024, 4, 10), date(2024, 4, 11), date(2025, 4, 1))
+    assert date_scenarios(estimate, cutoff, (future,)) == date_scenarios(estimate, cutoff)
+    confirmed = date_scenarios(
+        estimate,
+        date(2025, 3, 31),
+        confirmed=date(2025, 3, 31),
+        confirmation_date=date(2025, 3, 30),
+    )
+    assert len(confirmed) == 1 and confirmed[0].weight == 1
+
+
+def test_scenario_mixture_variance():
+    index = pd.RangeIndex(1)
+    columns = ["load"]
+    prior = normal_mixture([80, 100, 120], [5, 5, 5], [1, 1, 1], index, columns)
+    confirmed = normal_mixture([100], [5], [1], index, columns)
+    assert prior.mean().iloc[0, 0] == pytest.approx(100)
+    assert prior.var().iloc[0, 0] > confirmed.var().iloc[0, 0]
+
+
+def test_scenario_forecaster_combines_conditional_forecasts():
+    class ConditionalForecaster:
+        def clone(self):
+            return ConditionalForecaster()
+
+        def fit(self, y, X=None, fh=None):
+            return self
+
+        def predict_proba(self, fh, X=None, marginal=True):
+            return Normal(mu=100 - 20 * X.to_numpy(), sigma=5, index=X.index, columns=["load"])
+
+    index = pd.date_range("2025-03-29", periods=3)
+    holiday = UncertainHoliday()
+    wrapper = ScenarioForecaster(ConditionalForecaster()).fit(pd.Series([100]))
+    distribution = wrapper.predict_proba(fh=[1, 2, 3], scenarios=holiday.scenario_features(index))
+    assert distribution.mean()["load"].iloc[0] == pytest.approx(100 - 20 / 3)
+    assert distribution.var()["load"].iloc[0] > 25
