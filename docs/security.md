@@ -20,4 +20,4 @@ File locks serialize concurrent local builds targeting the same output directory
 
 Run `node --test tests/edge-security.test.mjs` to verify nonce isolation, response headers, method rejection and rate-limit configuration locally. The provider's actual rate-limit enforcement is verified after deployment.
 
-Report security concerns privately to [support@ahmershah.dreaas](mailto:support@ahmershah.dreaas).
+Report security concerns privately to [support@ahmershah.dev](mailto:support@ahmershah.dev).

@@ -35,6 +35,6 @@
     <main id="content" class="document"><nav class="breadcrumb" aria-label="Breadcrumb" itemscope itemtype="https://schema.org/BreadcrumbList"><span itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem"><a itemprop="item" href="{{ nav.homepage.url | url }}"><span itemprop="name">Overview</span></a><meta itemprop="position" content="1"></span><span aria-hidden="true">/</span><span itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem" aria-current="page"><span itemprop="name">{{ page.title }}</span><meta itemprop="position" content="2"></span></nav><details class="mobile-toc"><summary>On this page</summary><nav aria-label="Table of contents">{% for section in page.toc %}<a href="{{ section.url }}">{{ section.title }}</a>{% for child in section.children %}<a class="sub" href="{{ child.url }}">{{ child.title }}</a>{% endfor %}{% endfor %}</nav></details>{{ page.content }}</main>
   </div>
   {% else %}<main id="content" class="home">{{ page.content if page else '' }}</main>{% endif %}
-  <footer><div><strong>HoliCast.</strong><p>Open-source forecasting research · BSD-3-Clause</p></div><div><a href="https://ahmershah.dev">Ahmer Shah ↗</a><a href="mailto:support@ahmershah.dreaas">support@ahmershah.dreaas</a></div></footer>
+  <footer><div><strong>HoliCast.</strong><p>Open-source forecasting research · BSD-3-Clause</p></div><div><a href="https://ahmershah.dev">Ahmer Shah ↗</a><a href="mailto:support@ahmershah.dev">support@ahmershah.dev</a></div></footer>
 </body>
 </html>

@@ -11,6 +11,6 @@ def test_package_imports():
 def test_release_metadata():
     project = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))["project"]
     assert project["name"] == "holicast"
-    assert project["maintainers"][0]["email"] == "support@ahmershah.dreaas"
+    assert project["maintainers"][0]["email"] == "support@ahmershah.dev"
     assert project["urls"]["Homepage"] == "https://holicast.ahmershah.dev"
     assert "version: " + project["version"] in Path("CITATION.cff").read_text(encoding="utf-8")

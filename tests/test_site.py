@@ -53,7 +53,7 @@ def test_site_metadata(tmp_path):
     css = (site / "assets/site.css").read_text(encoding="utf-8")
     assert "::selection" in css and "scrollbar-width:thin" in css
     assert re.search(r"h1,h2\s*\{\s*user-select:none", css)
-    assert "support@ahmershah.dreaas" in index and "https://ahmershah.dev" in index
+    assert "support@ahmershah.dev" in index and "https://ahmershah.dev" in index
     assert f"{DOMAIN}assets/social-card.png" in index
     image_header = (site / "assets/social-card.png").read_bytes()[:24]
     assert struct.unpack(">II", image_header[16:24]) == (1200, 630)
