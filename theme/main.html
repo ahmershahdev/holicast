@@ -19,6 +19,7 @@
   <meta name="theme-color" content="#f5f4ed">
   <link rel="icon" type="image/svg+xml" href="{{ 'assets/mark.svg' | url }}">
   <link rel="stylesheet" href="{{ 'assets/site.css' | url }}">
+  <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"HoliCast","description":"Calendar-aware forecasting features for moving dates and long holidays.","url":"https://holicast.ahmershah.dev/","codeRepository":"https://github.com/ahmershahdev/holicast","programmingLanguage":"Python","license":"https://opensource.org/license/bsd-3-clause","author":{"@type":"Person","name":"Ahmer Shah","url":"https://ahmershah.dev"}}</script>
   {% if page and not page.is_homepage %}<script type="application/ld+json">{{ {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Overview", "item": config.site_url}, {"@type": "ListItem", "position": 2, "name": page.title, "item": page.canonical_url}]} | tojson }}</script>{% endif %}
 </head>

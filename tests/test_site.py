@@ -42,7 +42,7 @@ def test_site_metadata(tmp_path):
     subprocess.run([sys.executable, "scripts/build_site.py", "--output", str(site)], check=True)
     index = (site / "index.html").read_text(encoding="utf-8")
     headers = (site / "_headers").read_text(encoding="utf-8")
-    for name in ["robots.txt", "sitemap.xml", "llms.txt", "llms-full.txt", "assets/mark.svg"]:
+    for name in ["robots.txt", "sitemap.xml", "llms.txt", "llms-full.txt", "assets/mark.svg", "sw.js"]:
         assert (site / name).is_file()
     assert "holicast.ahmershah.dev/sitemap.xml" in (site / "robots.txt").read_text()
     assert "software" in index.lower()
@@ -66,8 +66,9 @@ def test_site_metadata(tmp_path):
         document = Document()
         document.feed(html)
         assert document.headings == 1 and document.forms == 0
-        if page.name == "404.html":
+        if page.name in ("404.html", "offline.html"):
             assert 'content="noindex, follow"' in html
+            assert "<script" not in html
         else:
             assert document.canonical in urls
             assert document.canonical.startswith(DOMAIN)
@@ -102,6 +103,19 @@ def test_site_metadata(tmp_path):
     assert "assets/versioned/site." in index
     assert "assets/versioned/mark." in index
     assert all(not url.endswith("/404.html") for url in urls)
+    assert all(not url.endswith("/offline.html") for url in urls)
+    registration = re.search(r"<script>(.*?)</script>", index, re.S).group(1)
+    digest = base64.b64encode(hashlib.sha256(registration.encode()).digest()).decode()
+    assert f"'sha256-{digest}'" in headers
+    assert "worker-src 'self'" in headers
+    assert "/sw.js\n  Cache-Control: no-cache, must-revalidate" in headers
+    worker = (site / "sw.js").read_text(encoding="utf-8")
+    assert "__CACHE_" not in worker
+    cache_paths = json.loads(re.search(r"const ASSETS = (.*?);", worker).group(1))
+    assert "/offline.html" in cache_paths
+    assert len(cache_paths) == 3
+    assert all((site / path.lstrip("/")).is_file() for path in cache_paths)
+    assert "You're offline." in (site / "offline.html").read_text(encoding="utf-8")
 
 
 def test_asset_change_generates_a_new_url(tmp_path):
