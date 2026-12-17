@@ -12,16 +12,16 @@ Target: 2027-02-17. Three transformers that pass sktime's checks and work inside
 - [x] `HolidayDistance`, `BridgeDays` and `RamadanPhase`, passing `check_estimator`
 - [x] Columns fixed at fit time, with a regression test for a horizon holding different holidays
 - [x] Correct behaviour for daily and hourly data and for time zones
-- [ ] Notebook: one load series with and without the features, compared with sktime's `HolidayFeatures`
+- [x] Notebook: one load series with and without the features, compared with sktime's `HolidayFeatures`
 
 ## M2 Benchmark on open data
 
 Target: 2027-03-14. An honest answer to: do these features help, and where?
 
 - [x] Choose the data: open European electricity load, plus one series from a Muslim-majority country; record licences in `docs/data.md`
-- [ ] Rolling backtests that only use what was known at each date
-- [ ] Baselines: seasonal naive, no holidays, sktime's own holiday transformers
-- [ ] Report error on holidays, near holidays and on normal days separately
+- [x] Rolling backtests that only use what was known at each date
+- [x] Baselines: seasonal naive, no holidays, sktime's own holiday transformers
+- [x] Report error on holidays, near holidays and on normal days separately
 - [ ] One command that reproduces every table and figure
 - [ ] Publish cases where the features do not help
 
