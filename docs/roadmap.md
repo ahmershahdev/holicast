@@ -7,7 +7,7 @@ and the README describes what now works.
 
 Target: 2027-02-17. Three transformers that pass sktime's checks and work inside a forecasting pipeline.
 
-- [ ] Package skeleton, CI on supported Python versions, Ruff, mypy, coverage
+- [x] Package skeleton, CI on supported Python versions, Ruff, mypy, coverage
 - [ ] Calendar adapter with confirmed and estimated status
 - [ ] `HolidayDistance`, `BridgeDays` and `RamadanPhase`, passing `check_estimator`
 - [ ] Columns fixed at fit time, with a regression test for a horizon holding different holidays
