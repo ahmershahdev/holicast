@@ -2,6 +2,7 @@
 
 from datetime import timedelta
 
+import exchange_calendars as xcals
 import numpy as np
 import pandas as pd
 from sktime.transformations.base import BaseTransformer
@@ -177,3 +178,53 @@ class RamadanPhase(_CalendarTransformer):
     @classmethod
     def get_test_params(cls, parameter_set="default"):
         return [{}, {"offset": 1}]
+
+
+class MarketClosure(_CalendarTransformer):
+    """Encode exchange closures, shortened sessions, and reopening after a break.
+
+    Examples
+    --------
+    >>> import pandas as pd
+    >>> from holicast import MarketClosure
+    >>> X = pd.DataFrame({"x": [0]}, index=pd.date_range("2024-11-28", periods=1))
+    >>> MarketClosure().fit_transform(X)["market_closed"].iloc[0].item()
+    1
+    """
+
+    def __init__(self, exchange="XNYS", long_closure=2):
+        self.exchange = exchange
+        self.long_closure = long_closure
+        super().__init__()
+
+    def _transform(self, X, y=None):
+        days = civil_dates(X.index)
+        columns = ["market_closed", "market_half_day", "market_reopening"]
+        if not len(days):
+            return pd.DataFrame(index=X.index, columns=columns, dtype=int)
+        if self.long_closure < 1:
+            raise ValueError("long_closure must be positive")
+        calendar = xcals.get_calendar(
+            self.exchange,
+            start=str(min(days) - timedelta(days=self.long_closure + 7)),
+            end=str(max(days) + timedelta(days=7)),
+        )
+        sessions = set(calendar.sessions.date)
+        half = set(calendar.early_closes.date)
+        rows = [
+            (
+                day not in sessions,
+                day in half,
+                day in sessions
+                and all(
+                    day - timedelta(days=offset) not in sessions
+                    for offset in range(1, self.long_closure + 1)
+                ),
+            )
+            for day in days
+        ]
+        return pd.DataFrame(rows, index=X.index, columns=columns, dtype=int)
+
+    @classmethod
+    def get_test_params(cls, parameter_set="default"):
+        return [{}, {"exchange": "XLON"}]

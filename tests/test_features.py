@@ -6,7 +6,7 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 from skpro.distributions import Normal
 
-from holicast import BridgeDays, HolidayDistance, RamadanPhase, UncertainHoliday
+from holicast import BridgeDays, HolidayDistance, MarketClosure, RamadanPhase, UncertainHoliday
 from holicast.calendars import CalendarDate, observations_as_of
 from holicast.uncertainty import DateRevision, ScenarioForecaster, date_scenarios, normal_mixture
 
@@ -17,7 +17,7 @@ def frame(start, periods=24, freq="D", tz=None):
 
 @pytest.mark.parametrize(
     "transformer",
-    [BridgeDays(), HolidayDistance(), RamadanPhase(), UncertainHoliday()],
+    [HolidayDistance(), BridgeDays(), RamadanPhase(), MarketClosure(), UncertainHoliday()],
 )
 def test_schema_horizon(transformer):
     train = frame("2024-01-01")
@@ -36,12 +36,18 @@ def test_hourly_local_dates():
 
 @pytest.mark.parametrize(
     "transformer",
-    [BridgeDays(), HolidayDistance(), RamadanPhase(), UncertainHoliday()],
+    [HolidayDistance(), BridgeDays(), RamadanPhase(), MarketClosure(), UncertainHoliday()],
 )
 def test_categorical_datetime_input(transformer):
     X = frame("2024-12-25", 4)
     X["category"] = pd.Categorical(["a", "b", "a", "b"])
     assert transformer.fit_transform(X).index.equals(X.index)
+
+
+def test_market_shortened_session():
+    result = MarketClosure().fit_transform(frame("2024-11-28", 4))
+    assert result.iloc[0]["market_closed"] == 1
+    assert result.iloc[1]["market_half_day"] == 1
 
 
 def test_known_at():
@@ -63,22 +69,6 @@ def test_bridge_uses_publication_cutoff():
     late = BridgeDays(records=records, cutoff=date(2024, 7, 6)).fit_transform(X)
     assert early.iloc[0, 0] == 1
     assert late.iloc[0, 0] == 0
-
-
-def test_ramadan_estimated_period():
-    result = RamadanPhase().fit_transform(frame("2025-03-01", 31))
-    assert result["ramadan_start"].sum() == 10
-    assert result["ramadan_last_ten"].sum() == 10
-    assert result["eid"].sum() == 1
-
-
-@given(st.integers(min_value=1, max_value=31))
-@settings(deadline=None)
-def test_distance_bounds(window):
-    result = HolidayDistance(window=window).fit_transform(frame("2024-12-01", 40))
-    assert result[["days_since", "days_until"]].ge(0).all().all()
-    assert result[["days_since", "days_until"]].le(window + 1).all().all()
-    assert (result["holiday"] == (result["days_until"] == 0)).all()
 
 
 def test_revision_history_counts_each_event_once():
@@ -132,3 +122,19 @@ def test_scenario_forecaster_combines_conditional_forecasts():
     distribution = wrapper.predict_proba(fh=[1, 2, 3], scenarios=holiday.scenario_features(index))
     assert distribution.mean()["load"].iloc[0] == pytest.approx(100 - 20 / 3)
     assert distribution.var()["load"].iloc[0] > 25
+
+
+def test_ramadan_estimated_period():
+    result = RamadanPhase().fit_transform(frame("2025-03-01", 31))
+    assert result["ramadan_start"].sum() == 10
+    assert result["ramadan_last_ten"].sum() == 10
+    assert result["eid"].sum() == 1
+
+
+@given(st.integers(min_value=1, max_value=31))
+@settings(deadline=None)
+def test_distance_bounds(window):
+    result = HolidayDistance(window=window).fit_transform(frame("2024-12-01", 40))
+    assert result[["days_since", "days_until"]].ge(0).all().all()
+    assert result[["days_since", "days_until"]].le(window + 1).all().all()
+    assert (result["holiday"] == (result["days_until"] == 0)).all()
