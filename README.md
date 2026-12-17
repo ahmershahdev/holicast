@@ -11,15 +11,38 @@ confident forecasts for a day that may move.
 
 ## What makes it different
 
-- Date uncertainty is an input: an estimated Eid becomes a set of weighted candidate dates, and the forecast interval widens to match
+- Date uncertainty is an input: an estimated Eid becomes weighted candidate dates whose conditional forecasts form a predictive mixture
 - Ramadan is modelled as a period with phases (start, middle, last ten days, Eid) that move through the solar year
-- Holiday effects are shared between years and countries, so a holiday seen three times can still be estimated
+- A partial-pooling utility shrinks sparse holiday effect estimates toward a shared mean across countries
 - Columns are fixed at fit time, so a forecast horizon with different holidays never changes the feature set
-- Every claim is backed by a benchmark anyone can run again
+- Reproducible benchmarks report where calendar features improve forecast error and where they do not
 
 ## Status
 
-Planning. No code yet. The tasks for each milestone are in [docs/roadmap.md](docs/roadmap.md).
+Development preview. The calendar transformers, scenario utilities and rolling benchmark are implemented. Empirical validation and release tasks are tracked in [docs/roadmap.md](docs/roadmap.md).
+
+## Quick start
+
+```bash
+pip install -e ".[dev]"
+python -m pytest
+python -m benchmarks.run --demo
+python -m benchmarks.run_all
+python scripts/build_site.py
+```
+
+```python
+import pandas as pd
+from holicast import HolidayDistance, RamadanPhase
+
+X = pd.DataFrame({"load": 0.0}, index=pd.date_range("2025-03-01", periods=45, freq="D"))
+features = HolidayDistance(country="PK", window=7).fit_transform(X)
+phases = RamadanPhase().fit_transform(X)
+```
+
+`X` is a pandas time series with a datetime or period index. Use a local timezone for hourly data. For historical evaluation, supply dated calendar observations and a cutoff.
+
+The reproducible benchmark covers German electricity load, Turkish electricity market supply and a seeded demonstration. Results include cases where seasonal naive or sktime's baseline performs better. See the [benchmark report](docs/benchmarks.md) for metrics and limitations.
 
 | Milestone | Target | Result |
 |---|---|---|
@@ -40,3 +63,11 @@ A new forecasting model family, deep learning, a hosted service.
 ## License
 
 BSD-3-Clause.
+
+## Maintainer
+
+Ahmer Shah · [Website](https://ahmershah.dev) · [support@ahmershah.dreaas](mailto:support@ahmershah.dreaas)
+
+Configured documentation domain is [holicast.ahmershah.dev](https://holicast.ahmershah.dev). The site can be built and previewed locally before its production deployment.
+
+[Project portfolio](docs/portfolio.md) · [Desktop documentation preview](docs/assets/desktop-preview.png) · [Mobile preview](docs/assets/mobile-preview.png) · [Walkthrough](docs/assets/walkthrough.mp4)

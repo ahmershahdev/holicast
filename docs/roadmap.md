@@ -1,3 +1,7 @@
+---
+description: HoliCast research milestones, implementation and reproducible evaluation tasks, documentation and release status.
+---
+
 # HoliCast roadmap
 
 GitHub milestones use the same names and dates. A milestone is done when every item is ticked, CI is green on `main`
@@ -29,10 +33,10 @@ Target: 2027-03-14. An honest answer to: do these features help, and where?
 
 Target: 2027-04-11. Forecasts that know a holiday may move.
 
-- [x] Measure past differences between estimated and confirmed Eid dates per country
+- [x] Measure past differences between estimated and confirmed Eid dates per country (Pakistan and Bangladesh exploratory series)
 - [x] `UncertainHoliday`: candidate dates with weights learned from that history
 - [x] Scenario wrapper that returns a probabilistic forecast through skpro
-- [x] Check calibration: do 90% intervals cover 90% of holiday days?
+- [x] Check calibration: do 90% intervals cover 90% of holiday days? (simulation and fixed-date empirical results report undercoverage)
 - [x] Re-forecast when a date is confirmed, and show how the interval narrows
 
 ## M4 Shared effects and markets
@@ -48,8 +52,8 @@ Target: 2027-05-09. Estimate holidays that have little history.
 
 Target: 2027-05-30. Installable, documented, citable.
 
-- [ ] MkDocs site with a guide, API reference and the benchmark report
+- [x] MkDocs site with a guide, API reference and the benchmark report
 - [ ] Publish to PyPI with trusted publishing
-- [x] Draft an upstream proposal for the part that fits sktime; the owner decides whether to send it
+- [x] [Draft an upstream proposal](upstream-proposal.md) for the part that fits sktime; the owner decides whether to send it
 - [x] Screenshots, walkthrough video, portfolio page
 - [ ] Tagged release v1.0.0 with a citation file
