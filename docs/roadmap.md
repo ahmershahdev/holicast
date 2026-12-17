@@ -50,6 +50,6 @@ Target: 2027-05-30. Installable, documented, citable.
 
 - [ ] MkDocs site with a guide, API reference and the benchmark report
 - [ ] Publish to PyPI with trusted publishing
-- [ ] Draft an upstream proposal for the part that fits sktime; the owner decides whether to send it
-- [ ] Screenshots, walkthrough video, portfolio page
+- [x] Draft an upstream proposal for the part that fits sktime; the owner decides whether to send it
+- [x] Screenshots, walkthrough video, portfolio page
 - [ ] Tagged release v1.0.0 with a citation file
