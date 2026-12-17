@@ -1,10 +1,10 @@
 import pytest
 from sktime.utils.estimator_checks import check_estimator
 
-from holicast import BridgeDays, HolidayDistance, RamadanPhase
+from holicast import BridgeDays, HolidayDistance, RamadanPhase, UncertainHoliday
 
 
-@pytest.mark.parametrize("estimator", [BridgeDays, HolidayDistance, RamadanPhase])
+@pytest.mark.parametrize("estimator", [BridgeDays, HolidayDistance, RamadanPhase, UncertainHoliday])
 def test_sktime_estimator(estimator):
     exclusions = estimator.get_class_tag("tests:skip_by_name")
     failures = {
