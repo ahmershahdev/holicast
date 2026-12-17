@@ -1,13 +1,45 @@
 from datetime import date
 
 import pandas as pd
+import pytest
+from hypothesis import given, settings
+from hypothesis import strategies as st
 
-from holicast import BridgeDays, RamadanPhase
+from holicast import BridgeDays, HolidayDistance, RamadanPhase
 from holicast.calendars import CalendarDate, observations_as_of
 
 
 def frame(start, periods=24, freq="D", tz=None):
     return pd.DataFrame({"load": 0}, index=pd.date_range(start, periods=periods, freq=freq, tz=tz))
+
+
+@pytest.mark.parametrize(
+    "transformer",
+    [BridgeDays(), HolidayDistance(), RamadanPhase()],
+)
+def test_schema_horizon(transformer):
+    train = frame("2024-01-01")
+    future = frame("2024-12-24")
+    transformer.fit(train)
+    assert list(transformer.transform(train)) == list(transformer.transform(future))
+    assert transformer.transform(future).index.equals(future.index)
+
+
+def test_hourly_local_dates():
+    X = frame("2024-12-25", 24, "h", "America/New_York")
+    result = HolidayDistance().fit_transform(X)
+    assert result["holiday"].eq(1).all()
+    assert result.index.equals(X.index)
+
+
+@pytest.mark.parametrize(
+    "transformer",
+    [BridgeDays(), HolidayDistance(), RamadanPhase()],
+)
+def test_categorical_datetime_input(transformer):
+    X = frame("2024-12-25", 4)
+    X["category"] = pd.Categorical(["a", "b", "a", "b"])
+    assert transformer.fit_transform(X).index.equals(X.index)
 
 
 def test_known_at():
@@ -36,3 +68,12 @@ def test_ramadan_estimated_period():
     assert result["ramadan_start"].sum() == 10
     assert result["ramadan_last_ten"].sum() == 10
     assert result["eid"].sum() == 1
+
+
+@given(st.integers(min_value=1, max_value=31))
+@settings(deadline=None)
+def test_distance_bounds(window):
+    result = HolidayDistance(window=window).fit_transform(frame("2024-12-01", 40))
+    assert result[["days_since", "days_until"]].ge(0).all().all()
+    assert result[["days_since", "days_until"]].le(window + 1).all().all()
+    assert (result["holiday"] == (result["days_until"] == 0)).all()
