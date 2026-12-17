@@ -39,7 +39,7 @@ Target: 2027-04-11. Forecasts that know a holiday may move.
 
 Target: 2027-05-09. Estimate holidays that have little history.
 
-- [ ] Partial pooling of holiday effects across years and countries
+- [x] Partial pooling of holiday effects across years and countries
 - [x] `MarketClosure` features for exchange calendars, including half days and days after a long closure
 - [x] Property-based tests for calendars and windows
 - [ ] Speed: ten years of hourly data for 50 series within a recorded time budget
