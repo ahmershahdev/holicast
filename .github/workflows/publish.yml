@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment:
-      name: pypi
+      name: PyPI
     permissions:
       contents: read
       id-token: write

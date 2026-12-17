@@ -31,5 +31,5 @@ def test_publishing_is_explicit_and_serialized():
     assert workflow["concurrency"]["cancel-in-progress"] is False
     publish = workflow["jobs"]["publish"]
     assert publish["if"] == "github.ref == 'refs/heads/main'"
-    assert publish["environment"]["name"] == "pypi"
+    assert publish["environment"]["name"].casefold() == "pypi"
     assert publish["permissions"] == {"contents": "read", "id-token": "write"}
