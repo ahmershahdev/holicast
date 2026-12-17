@@ -89,6 +89,9 @@ def test_download_cli_rejects_output_outside_data(tmp_path, monkeypatch):
 
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr("sys.argv", ["download", "--output", "../outside.csv"])
+    monkeypatch.setattr(
+        "benchmarks.download.download", lambda *args: pytest.fail("Network access attempted")
+    )
     with pytest.raises(SystemExit, match="2"):
         main()
     assert not (tmp_path.parent / "outside.csv").exists()
