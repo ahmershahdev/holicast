@@ -1,78 +1,209 @@
-# HoliCast
+<div align="center">
+  <img src="docs/assets/mark.svg" alt="HoliCast logo" width="96" height="96">
+  <h1>HoliCast</h1>
+  <p><strong>Forecast the dates that move.</strong></p>
+  <p>Calendar-aware time series features for moving holidays, long observances and uncertain dates.</p>
+  <p>
+    <a href="https://github.com/ahmershahdev/holicast/actions/workflows/ci.yml"><img src="https://github.com/ahmershahdev/holicast/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
+    <img src="https://img.shields.io/badge/Python-3.11%E2%80%933.14-316B88" alt="Python 3.11–3.14">
+    <a href="LICENSE"><img src="https://img.shields.io/badge/License-BSD--3--Clause-173B31" alt="BSD-3-Clause license"></a>
+  </p>
+  <p><a href="https://holicast.ahmershah.dev/">Documentation</a> · <a href="https://github.com/ahmershahdev/holicast/wiki">Project wiki</a> · <a href="docs/benchmarks.md">Benchmarks</a> · <a href="docs/roadmap.md">Roadmap</a></p>
+</div>
 
-Forecasting around holidays whose dates move every year or are not confirmed yet. HoliCast adds sktime-compatible
-transformers for Ramadan, lunar Eids, bridge days and market closures, and a benchmark that shows when they help.
+## Overview
 
-## The problem
+HoliCast adds reusable, sktime-compatible holiday features to existing forecasting models. Ramadan changes demand over a month, Eid can shift with local moon sightings, and market holidays can close an exchange for several consecutive days. Forecasting around these events requires features for periods and the information available at each forecast origin.
 
-Holiday features usually say whether a date is a holiday. That is not enough for Ramadan, which changes demand for a
-month, or for Eid, whose date can shift by a day until the moon is sighted. A model trained on one confirmed date gives
-confident forecasts for a day that may move.
+This open-source research project supports the European Summer of Code portfolio. It includes point-in-time calendar observations, stable feature columns, uncertainty scenarios and reproducible evaluation. The library is in development preview and can be installed from source.
 
-## What makes it different
+<div align="center">
+  <img src="docs/assets/desktop-preview.png" alt="HoliCast documentation homepage" width="900">
+</div>
 
-- Date uncertainty is an input: an estimated Eid becomes weighted candidate dates whose conditional forecasts form a predictive mixture
-- Ramadan is modelled as a period with phases (start, middle, last ten days, Eid) that move through the solar year
-- A partial-pooling utility shrinks sparse holiday effect estimates toward a shared mean across countries
-- Columns are fixed at fit time, so a forecast horizon with different holidays never changes the feature set
-- Reproducible benchmarks report where calendar features improve forecast error and where they do not
+## Features
 
-## Status
+| Component | Purpose |
+| --- | --- |
+| `HolidayDistance` | Distance to previous and upcoming holidays with a bounded window. |
+| `BridgeDays` | Working days between holidays and weekends. |
+| `RamadanPhase` | Features for the start, middle, last ten days and Eid. |
+| `MarketClosure` | Exchange closures, shortened sessions and reopening days. |
+| `UncertainHoliday` | Candidate dates and probabilities from historical revisions known at the forecast cutoff. |
+| `ScenarioForecaster` | Weighted skpro mixture of scenario-conditional forecasts. |
+| `partial_pool` | Shrink sparse holiday effects toward a shared group mean. |
 
-Development preview. The calendar transformers, scenario utilities and rolling benchmark are implemented. Empirical validation and release tasks are tracked in [docs/roadmap.md](docs/roadmap.md).
+Feature columns stay fixed across fit and transform. Historical evaluation accepts dated calendar records to prevent future confirmations from leaking into features.
 
-## Quick start
-
-Contributors can install the locked development dependencies with `uv sync --locked --extra dev`.
+## Getting started
 
 ```bash
-pip install -e ".[dev]"
-python -m pytest
-python -m benchmarks.run --demo
-python -m benchmarks.run_all
-python scripts/build_site.py
-node --test tests/edge-security.test.mjs
+git clone https://github.com/ahmershahdev/holicast.git
+cd holicast
+uv sync --locked --extra dev
 ```
+
+Alternatively, install from the checkout with `python -m pip install -e ".[dev]"`.
 
 ```python
 import pandas as pd
 from holicast import HolidayDistance, RamadanPhase
 
-X = pd.DataFrame({"load": 0.0}, index=pd.date_range("2025-03-01", periods=45, freq="D"))
-features = HolidayDistance(country="PK", window=7).fit_transform(X)
+X = pd.DataFrame(
+    {"load": 0.0},
+    index=pd.date_range("2025-03-01", periods=45, freq="D"),
+)
+distances = HolidayDistance(country="PK", window=7).fit_transform(X)
 phases = RamadanPhase().fit_transform(X)
 ```
 
-`X` is a pandas time series with a datetime or period index. Use a local timezone for hourly data. For historical evaluation, supply dated calendar observations and a cutoff.
+Use a datetime or period index, with a local timezone for hourly data. For historical runs, supply calendar observations and a forecast cutoff. See the [getting-started guide](docs/guide.md) and [API reference](docs/api.md).
 
-The reproducible benchmark covers German electricity load, Turkish electricity market supply and a seeded demonstration. Results include cases where seasonal naive or sktime's baseline performs better. See the [benchmark report](docs/benchmarks.md) for metrics and limitations.
+## Architecture
 
-| Milestone | Target | Result |
-|---|---|---|
-| M1 MVP: transformers with stable columns | 2027-02-17 | Three transformers that pass sktime's checks and work inside a forecasting pipeline. |
-| M2 Benchmark on open data | 2027-03-14 | An honest answer to: do these features help, and where? |
-| M3 Uncertain dates | 2027-04-11 | Forecasts that know a holiday may move. |
-| M4 Shared effects and markets | 2027-05-09 | Estimate holidays that have little history. |
-| M5 Documentation and release | 2027-05-30 | Installable, documented, citable. |
+```mermaid
+flowchart LR
+    A["Calendar sources<br/>holidays · hijridate · exchange calendars"] --> B["Calendar observations<br/>known at cutoff"]
+    B --> C["Stable sktime<br/>feature transformers"]
+    B --> D["Weighted holiday<br/>date scenarios"]
+    E["Historical time series"] --> F["Existing sktime forecaster"]
+    C --> F
+    D --> F
+    F --> G["Point forecast or<br/>skpro predictive mixture"]
+    G --> H["Rolling evaluation<br/>metrics and calibration"]
+```
 
-## Stack
+### Date uncertainty
 
-Python, sktime, skpro, scikit-base, pandas, `holidays`, statsmodels, pytest, Hypothesis, MkDocs, GitHub Actions.
+```mermaid
+sequenceDiagram
+    participant O as Forecast origin
+    participant C as Calendar
+    participant M as Forecaster
+    participant P as Predictive mixture
+    O->>C: Select observations known at cutoff
+    C-->>O: Candidate dates and weights
+    loop Each candidate date
+        O->>M: Scenario-specific features
+        M-->>P: Conditional predictive distribution
+    end
+    P-->>O: Weighted probabilistic forecast
+```
 
-## Out of scope
+### Logical data model
 
-A new forecasting model family, deep learning, a hosted service.
+These entities describe Python records and generated benchmark tables. HoliCast uses local files and in-memory objects.
 
-## License
+```mermaid
+erDiagram
+    HOLIDAY_EVENT ||--o{ CALENDAR_DATE : has_observations
+    HOLIDAY_EVENT ||--o{ DATE_REVISION : has_revisions
+    HOLIDAY_EVENT ||--o{ SCENARIO : has_candidates
+    FORECAST_ORIGIN ||--o{ PREDICTION : produces
+    HOLIDAY_EVENT {
+        string event_id
+        string name
+    }
+    CALENDAR_DATE {
+        date day
+        string status
+        date known_at
+    }
+    DATE_REVISION {
+        date estimated
+        date confirmed
+        date known_at
+    }
+    SCENARIO {
+        date day
+        float weight
+    }
+    FORECAST_ORIGIN {
+        date cutoff
+    }
+    PREDICTION {
+        date timestamp
+        string model
+        float actual
+        float prediction
+    }
+```
 
-BSD-3-Clause.
+## Benchmarks
 
-## Maintainer
+```bash
+uv run python -m benchmarks.run --demo
+uv run python -m benchmarks.run_all
+uv run python -m benchmarks.performance
+```
 
-Ahmer Shah · [Website](https://ahmershah.dev) · [support@ahmershah.dev](mailto:support@ahmershah.dev)
+The full command downloads versioned, checksum-verified data to `data/` and writes reproducible outputs to `results/`. Experiments compare seasonal naive, calendar-free regression, sktime HolidayFeatures and HoliCast HolidayDistance on German electricity load, Turkish electricity supply and a seeded synthetic series.
 
-Configured documentation domain is [holicast.ahmershah.dev](https://holicast.ahmershah.dev). The site can be built and previewed locally before its production deployment.
+<div align="center">
+  <img src="docs/assets/germany-mae.svg" alt="German electricity load mean absolute error by model and holiday category" width="720">
+</div>
 
-The Netlify delivery configuration includes per-response CSP nonces, managed request rate limiting, and immutable content-hashed presentation assets. See the [security model](docs/security.md) for local verification and deployment requirements.
+The German backtest shows lower holiday and near-holiday error for HoliCast than the indicator baseline. Seasonal naive performs best on normal German days and across the Turkish evaluation categories. See the [benchmark report](docs/benchmarks.md) for sample sizes, calibration and limitations and [data sources](docs/data.md) for licences and publication dates.
 
-[Project portfolio](docs/portfolio.md) · [Desktop documentation preview](docs/assets/desktop-preview.png) · [Mobile preview](docs/assets/mobile-preview.png) · [Walkthrough](docs/assets/walkthrough.mp4)
+## Technology stack
+
+| Area | Technologies |
+| --- | --- |
+| Forecasting | Python, sktime, skpro, scikit-base, scikit-learn, statsmodels |
+| Calendars and data | pandas, NumPy, holidays, hijridate, exchange-calendars |
+| Reproducibility | uv, Hatchling, SHA-256, filelock |
+| Testing | pytest, Hypothesis, Ruff, mypy, Node.js test runner |
+| Documentation | MkDocs, semantic HTML, CSS, SVG, service worker |
+| Delivery | GitHub Actions, Netlify edge functions |
+
+## Development workflow
+
+```bash
+uv run ruff check .
+uv run mypy holicast benchmarks
+uv run python -m pytest --cov=holicast
+node --test tests/edge-security.test.mjs
+uv run python scripts/build_site.py
+uv build
+```
+
+```mermaid
+flowchart LR
+    A["Feature branch"] --> B["Local lint, types and tests"]
+    B --> C["Pull request"]
+    C --> D["Python 3.11–3.14 CI<br/>edge tests · package build"]
+    D --> E["Review and squash merge"]
+    E --> F["Protected main"]
+    F --> G["Documentation build"]
+    F --> H["Manual trusted<br/>PyPI publishing"]
+```
+
+Follow [AGENTS.md](AGENTS.md) for repository conventions. Test changes offline with small fixtures. The [security model](docs/security.md) explains CSP nonces, rate limiting, cache invalidation and fallback navigation.
+
+## Documentation experience
+
+<div align="center">
+  <img src="docs/assets/mobile-preview.png" alt="Mobile documentation homepage" width="220">
+  <img src="docs/assets/404-preview.png" alt="Custom page not found screen" width="540">
+  <img src="docs/assets/offline-preview.png" alt="Offline connection recovery screen" width="540">
+</div>
+
+The custom MkDocs theme supports responsive layouts, structured metadata and connection recovery after an initial successful online visit. View the [walkthrough](docs/assets/walkthrough.mp4) and the [project portfolio](docs/portfolio.md).
+
+## Roadmap
+
+| Milestone | Target | Status |
+| --- | --- | --- |
+| M1 · Stable calendar transformers | 2027-02-17 | Implemented |
+| M2 · Open-data benchmarks | 2027-03-14 | Implemented |
+| M3 · Uncertain holiday dates | 2027-04-11 | Implemented |
+| M4 · Shared effects and markets | 2027-05-09 | Implemented |
+| M5 · Documentation and release | 2027-05-30 | Publication and release pending |
+
+See the [detailed roadmap](docs/roadmap.md). A tagged release and PyPI trusted publishing are pending. The configured documentation domain is `holicast.ahmershah.dev`.
+
+## License and maintainer
+
+HoliCast is distributed under the [BSD-3-Clause license](LICENSE). Use [CITATION.cff](CITATION.cff) to cite the project.
+
+Maintained by [Ahmer Shah](https://ahmershah.dev) · [support@ahmershah.dev](mailto:support@ahmershah.dev).
