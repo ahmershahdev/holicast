@@ -23,12 +23,15 @@ Development preview. The calendar transformers, scenario utilities and rolling b
 
 ## Quick start
 
+Contributors can install the locked development dependencies with `uv sync --locked --extra dev`.
+
 ```bash
 pip install -e ".[dev]"
 python -m pytest
 python -m benchmarks.run --demo
 python -m benchmarks.run_all
 python scripts/build_site.py
+node --test tests/edge-security.test.mjs
 ```
 
 ```python
@@ -69,5 +72,7 @@ BSD-3-Clause.
 Ahmer Shah · [Website](https://ahmershah.dev) · [support@ahmershah.dreaas](mailto:support@ahmershah.dreaas)
 
 Configured documentation domain is [holicast.ahmershah.dev](https://holicast.ahmershah.dev). The site can be built and previewed locally before its production deployment.
+
+The Netlify delivery configuration includes per-response CSP nonces, managed request rate limiting, and immutable content-hashed presentation assets. See the [security model](docs/security.md) for local verification and deployment requirements.
 
 [Project portfolio](docs/portfolio.md) · [Desktop documentation preview](docs/assets/desktop-preview.png) · [Mobile preview](docs/assets/mobile-preview.png) · [Walkthrough](docs/assets/walkthrough.mp4)
