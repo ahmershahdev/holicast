@@ -23,7 +23,7 @@ Target: 2027-03-14. An honest answer to: do these features help, and where?
 - [x] Baselines: seasonal naive, no holidays, sktime's own holiday transformers
 - [x] Report error on holidays, near holidays and on normal days separately
 - [x] One command that reproduces every table and figure
-- [ ] Publish cases where the features do not help
+- [x] Publish cases where the features do not help
 
 ## M3 Uncertain dates
 
