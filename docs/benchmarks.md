@@ -69,7 +69,7 @@ python -m benchmarks.prepare data/opsd-2020-10-06.csv data/germany.csv
 python -m benchmarks.run --series data/germany.csv --calendar data/germany-calendar.csv
 ```
 
-The series must have `timestamp` and `load` columns with complete daily observations. Restrict it to a complete contiguous date range. Calendar CSV columns are `day`, `name`, `status`, and `known_at`, with ISO dates. An optional `event_id` identifies the same event across revisions, including a date shift across New Year's Day. A calendar record is eligible only after its publication date. Results are saved to `results/predictions.csv` and `results/metrics.csv`.
+The series must have `timestamp` and `load` columns with complete daily observations. Restrict it to a complete contiguous date range. Calendar CSV columns are `day`, `name`, `status`, and `known_at`, with ISO dates. An optional `event_id` identifies the same event across revisions, including a date shift across New Year's Day. A calendar record is eligible only after its publication date. CLI output is scoped to the checkout’s `results/` directory. Results are saved to `results/predictions.csv` and `results/metrics.csv`.
 
 ## Scenario calibration
 
