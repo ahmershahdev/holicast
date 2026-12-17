@@ -5,6 +5,8 @@ from pathlib import Path
 
 import pandas as pd
 
+from benchmarks.paths import generated_path
+
 
 def daily_load(frame, timestamp, value, timezone):
     timestamps = pd.to_datetime(frame[timestamp], utc=True)
@@ -33,10 +35,14 @@ def main():
     parser.add_argument("--value", default="DE_load_actual_entsoe_transparency")
     parser.add_argument("--timezone", default="Europe/Berlin")
     args = parser.parse_args()
+    try:
+        output = generated_path(args.output, "data", file=True)
+    except ValueError as error:
+        parser.error(str(error))
     frame = pd.read_csv(args.source, usecols=[args.timestamp, args.value])
     daily = daily_load(frame, args.timestamp, args.value, args.timezone)
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    daily.to_csv(args.output)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    daily.to_csv(output)
 
 
 if __name__ == "__main__":

@@ -4,6 +4,8 @@ description: Versioned electricity datasets, licensing, historical Eid announcem
 
 # Data sources
 
+CLI downloads and prepared datasets are written within the checkout?s `data/` directory.
+
 ## Germany
 
 Open Power System Data, Time series, version 2020-10-06. The applicable reuse terms are the [ENTSO-E Transparency Platform data reuse terms](https://transparency.entsoe.eu/content/static_content/Static%20content/terms%20and%20conditions/201030_TP%20list%20of%20data.pdf). OPSD records the dataset's attribution and data source in the [versioned package metadata](https://data.open-power-system-data.org/time_series/2020-10-06/). The project uses the hourly German actual load column, `DE_load_actual_entsoe_transparency`. The download is checked against the SHA-256 digest published in the [data package manifest](https://data.open-power-system-data.org/time_series/2020-10-06/datapackage.json).

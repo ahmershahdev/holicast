@@ -9,6 +9,8 @@ from urllib.request import Request, urlopen
 
 from filelock import FileLock
 
+from benchmarks.paths import generated_path
+
 OPSD_URL = (
     "https://data.open-power-system-data.org/time_series/2020-10-06/"
     "time_series_60min_singleindex.csv"
@@ -62,10 +64,15 @@ def main():
     parser.add_argument("--source", choices=["germany", "turkey"], default="germany")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
+    filename = "turkey-v1.csv" if args.source == "turkey" else "opsd-2020-10-06.csv"
+    try:
+        target = generated_path(args.output or Path("data") / filename, "data", file=True)
+    except ValueError as error:
+        parser.error(str(error))
     if args.source == "turkey":
-        download(TURKEY_URL, args.output or Path("data/turkey-v1.csv"), TURKEY_SHA256)
+        download(TURKEY_URL, target, TURKEY_SHA256)
     else:
-        download(OPSD_URL, args.output or Path("data/opsd-2020-10-06.csv"), OPSD_SHA256)
+        download(OPSD_URL, target, OPSD_SHA256)
 
 
 if __name__ == "__main__":

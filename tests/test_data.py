@@ -82,3 +82,26 @@ def test_calendar_csv_preserves_event_identity(tmp_path):
         encoding="utf-8",
     )
     assert read_records(path)[0].event_id == "event-1"
+
+
+def test_download_cli_rejects_output_outside_data(tmp_path, monkeypatch):
+    from benchmarks.download import main
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr("sys.argv", ["download", "--output", "../outside.csv"])
+    with pytest.raises(SystemExit, match="2"):
+        main()
+    assert not (tmp_path.parent / "outside.csv").exists()
+
+
+def test_generated_paths_reject_traversal(tmp_path, monkeypatch):
+    from pathlib import Path
+
+    from benchmarks.paths import generated_path
+
+    monkeypatch.chdir(tmp_path)
+    assert (
+        generated_path(Path("data/result.csv"), "data", file=True) == tmp_path / "data/result.csv"
+    )
+    with pytest.raises(ValueError, match="Output must be inside"):
+        generated_path(Path("data/../outside.csv"), "data", file=True)
