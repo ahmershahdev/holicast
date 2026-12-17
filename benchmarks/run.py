@@ -1,15 +1,19 @@
 """Rolling-origin benchmark using explicitly dated calendar observations."""
 
 import argparse
+import os
+import tempfile
 from datetime import date
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from filelock import FileLock
 from sklearn.linear_model import Ridge
 from sktime.transformations.holiday import HolidayFeatures
 
 from benchmarks.download import OPSD_SHA256, OPSD_URL, TURKEY_SHA256, TURKEY_URL, ensure_download
+from benchmarks.paths import generated_path
 from benchmarks.prepare import daily_load
 from holicast import HolidayDistance
 from holicast.calendars import CalendarDate, observations_as_of
@@ -191,10 +195,19 @@ def backtest(series, records, initial=365, horizon=7, step=7):
 
 
 def write_results(predictions, output):
+    output = generated_path(output, "results")
+    prediction_path = generated_path(output / "predictions.csv", "results", file=True)
+    metrics_path = generated_path(output / "metrics.csv", "results", file=True)
+    lock_path = generated_path(output / ".results.lock", "results", file=True)
     metrics = predictions.groupby(["model", "category"])["absolute_error"].agg(["mean", "count"])
     output.mkdir(parents=True, exist_ok=True)
-    predictions.to_csv(output / "predictions.csv", index=False)
-    metrics.to_csv(output / "metrics.csv")
+    with FileLock(str(lock_path), timeout=60):
+        with tempfile.TemporaryDirectory(dir=output) as temporary:
+            staged = Path(temporary)
+            predictions.to_csv(staged / "predictions.csv", index=False)
+            metrics.to_csv(staged / "metrics.csv")
+            os.replace(staged / "predictions.csv", prediction_path)
+            os.replace(staged / "metrics.csv", metrics_path)
     return metrics
 
 
@@ -207,6 +220,10 @@ def main():
     parser.add_argument("--calendar", type=Path)
     parser.add_argument("--output", type=Path, default=Path("results"))
     args = parser.parse_args()
+    try:
+        output = generated_path(args.output, "results")
+    except ValueError as error:
+        parser.error(str(error))
     if args.demo:
         series, records = demo_data()
     elif args.germany:
@@ -218,7 +235,7 @@ def main():
     else:
         parser.error("Provide --demo, --germany, --turkey or both --series and --calendar")
     predictions = backtest(series, records)
-    metrics = write_results(predictions, args.output)
+    metrics = write_results(predictions, output)
     print(metrics.to_string())
 
 
