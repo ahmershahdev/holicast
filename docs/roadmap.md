@@ -18,7 +18,7 @@ Target: 2027-02-17. Three transformers that pass sktime's checks and work inside
 
 Target: 2027-03-14. An honest answer to: do these features help, and where?
 
-- [ ] Choose the data: open European electricity load, plus one series from a Muslim-majority country; record licences in `docs/data.md`
+- [x] Choose the data: open European electricity load, plus one series from a Muslim-majority country; record licences in `docs/data.md`
 - [ ] Rolling backtests that only use what was known at each date
 - [ ] Baselines: seasonal naive, no holidays, sktime's own holiday transformers
 - [ ] Report error on holidays, near holidays and on normal days separately
