@@ -19,3 +19,7 @@ Gökçe Kurucu, Turkish electricity data, version 1, 2024. [DOI 10.17632/7z3fndw
 ## Calendar vintages
 
 The `holidays` library provides a current calendar snapshot. Historical announcements must be supplied as dated observations. Estimated Ramadan phases use Umm al-Qura calculations and do not represent local moon-sighting confirmations. Keep raw downloads and derived data outside version control.
+
+For Pakistan and Bangladesh, `python -m benchmarks.eid_revisions` compares retrospectively calculated Umm al-Qura dates with nationally announced Eid dates. Each record has a publication date and a link to the reporting source. The reports document actual announcements. The calculated dates are retrospective algorithmic estimates whose original calendar vintage has not been archived, so use this comparison as an exploratory sensitivity analysis. Local celebrations may differ from national announcements.
+
+The 2019–2026 Pakistan sample contains three agreements with the calculated date and five confirmations one civil day later. All eight Bangladesh confirmations were one day later. With one prior count for each of −1, 0 and +1, these records yield candidate weights of 1/11, 4/11 and 6/11 for Pakistan and 1/11, 1/11 and 9/11 for Bangladesh. Dated sources for both countries are encoded in the reproducible script.

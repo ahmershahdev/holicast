@@ -22,17 +22,17 @@ Target: 2027-03-14. An honest answer to: do these features help, and where?
 - [x] Rolling backtests that only use what was known at each date
 - [x] Baselines: seasonal naive, no holidays, sktime's own holiday transformers
 - [x] Report error on holidays, near holidays and on normal days separately
-- [ ] One command that reproduces every table and figure
+- [x] One command that reproduces every table and figure
 - [ ] Publish cases where the features do not help
 
 ## M3 Uncertain dates
 
 Target: 2027-04-11. Forecasts that know a holiday may move.
 
-- [ ] Measure past differences between estimated and confirmed Eid dates per country
+- [x] Measure past differences between estimated and confirmed Eid dates per country
 - [x] `UncertainHoliday`: candidate dates with weights learned from that history
 - [x] Scenario wrapper that returns a probabilistic forecast through skpro
-- [ ] Check calibration: do 90% intervals cover 90% of holiday days?
+- [x] Check calibration: do 90% intervals cover 90% of holiday days?
 - [x] Re-forecast when a date is confirmed, and show how the interval narrows
 
 ## M4 Shared effects and markets
@@ -42,7 +42,7 @@ Target: 2027-05-09. Estimate holidays that have little history.
 - [x] Partial pooling of holiday effects across years and countries
 - [x] `MarketClosure` features for exchange calendars, including half days and days after a long closure
 - [x] Property-based tests for calendars and windows
-- [ ] Speed: ten years of hourly data for 50 series within a recorded time budget
+- [x] Speed: ten years of hourly data for 50 series within a recorded time budget
 
 ## M5 Documentation and release
 
