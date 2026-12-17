@@ -1,0 +1,29 @@
+site_name: HoliCast
+site_url: https://holicast.ahmershah.dev/
+site_description: Calendar-aware forecasting features for dates that move and holidays that span weeks.
+site_author: Ahmer Shah
+repo_url: https://github.com/ahmershahdev/holicast
+theme:
+  name: null
+  custom_dir: theme
+  static_templates:
+    - 404.html
+plugins: []
+nav:
+  - Overview: index.md
+  - Getting started: guide.md
+  - API reference: api.md
+  - Benchmarks: benchmarks.md
+  - Data: data.md
+  - Security: security.md
+  - Roadmap: roadmap.md
+not_in_nav: |
+  upstream-proposal.md
+  portfolio.md
+markdown_extensions:
+  - fenced_code
+  - tables:
+      use_align_attribute: true
+  - toc:
+      permalink: false
+strict: true
