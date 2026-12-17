@@ -69,7 +69,7 @@ BSD-3-Clause.
 
 ## Maintainer
 
-Ahmer Shah · [Website](https://ahmershah.dev) · [support@ahmershah.dreaas](mailto:support@ahmershah.dreaas)
+Ahmer Shah · [Website](https://ahmershah.dev) · [support@ahmershah.dev](mailto:support@ahmershah.dev)
 
 Configured documentation domain is [holicast.ahmershah.dev](https://holicast.ahmershah.dev). The site can be built and previewed locally before its production deployment.
 

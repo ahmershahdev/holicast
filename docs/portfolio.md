@@ -24,4 +24,4 @@ The reproducible benchmark compares HoliCast with seasonal naive, calendar-free 
 
 ## Maintainer
 
-[Ahmer Shah](https://ahmershah.dev) · [Email](mailto:support@ahmershah.dreaas) · [Source code](https://github.com/ahmershahdev/holicast)
+[Ahmer Shah](https://ahmershah.dev) · [Email](mailto:support@ahmershah.dev) · [Source code](https://github.com/ahmershahdev/holicast)
