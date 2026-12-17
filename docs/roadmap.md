@@ -10,8 +10,8 @@ Target: 2027-02-17. Three transformers that pass sktime's checks and work inside
 - [x] Package skeleton, CI on supported Python versions, Ruff, mypy, coverage
 - [x] Calendar adapter with confirmed and estimated status
 - [x] `HolidayDistance`, `BridgeDays` and `RamadanPhase`, passing `check_estimator`
-- [ ] Columns fixed at fit time, with a regression test for a horizon holding different holidays
-- [ ] Correct behaviour for daily and hourly data and for time zones
+- [x] Columns fixed at fit time, with a regression test for a horizon holding different holidays
+- [x] Correct behaviour for daily and hourly data and for time zones
 - [ ] Notebook: one load series with and without the features, compared with sktime's `HolidayFeatures`
 
 ## M2 Benchmark on open data
@@ -41,7 +41,7 @@ Target: 2027-05-09. Estimate holidays that have little history.
 
 - [ ] Partial pooling of holiday effects across years and countries
 - [ ] `MarketClosure` features for exchange calendars, including half days and days after a long closure
-- [ ] Property-based tests for calendars and windows
+- [x] Property-based tests for calendars and windows
 - [ ] Speed: ten years of hourly data for 50 series within a recorded time budget
 
 ## M5 Documentation and release
