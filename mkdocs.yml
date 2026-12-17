@@ -8,6 +8,7 @@ theme:
   custom_dir: theme
   static_templates:
     - 404.html
+    - offline.html
 plugins: []
 nav:
   - Overview: index.md

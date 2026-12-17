@@ -11,6 +11,7 @@ function policy(scriptSource) {
     "default-src 'none'",
     `script-src ${scriptSource}`,
     "script-src-attr 'none'",
+    "worker-src 'self'",
     "style-src 'self'",
     "style-src-attr 'none'",
     "img-src 'self'",
@@ -44,7 +45,7 @@ export default async function security(request, context) {
   }
 
   const pathname = new URL(request.url).pathname;
-  if (pathname.startsWith("/assets/") || request.method === "HEAD") {
+  if (pathname.startsWith("/assets/") || pathname === "/offline.html" || request.method === "HEAD") {
     return;
   }
 
@@ -59,6 +60,9 @@ export default async function security(request, context) {
   const html = (await response.text()).replaceAll(
     '<script type="application/ld+json">',
     `<script type="application/ld+json" nonce="${nonce}">`,
+  ).replaceAll(
+    '<script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});</script>',
+    `<script nonce="${nonce}">if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});</script>`,
   );
   const headers = secureHeaders(response.headers, `'nonce-${nonce}'`);
   for (const name of ["Content-Length", "Content-Encoding", "ETag", "Last-Modified", "Content-MD5"]) {

@@ -39,23 +39,28 @@ def build(site):
         [sys.executable, "-m", "mkdocs", "build", "--strict", "--site-dir", str(site)], check=True
     )
     fingerprint_assets(site)
-    schemas = set()
-    for document in site.rglob("*.html"):
-        schemas.update(
-            re.findall(
-                r'<script type="application/ld\+json">(.*?)</script>',
-                document.read_text(encoding="utf-8"),
-                re.S,
-            )
-        )
-    hashes = " ".join(
-        "'sha256-" + base64.b64encode(hashlib.sha256(schema.encode()).digest()).decode() + "'"
-        for schema in sorted(schemas)
+    offline = (site / "offline.html").read_text(encoding="utf-8")
+    offline_assets = ["/offline.html", *sorted(set(re.findall(r'(/assets/versioned/[^"]+)', offline)))]
+    worker = (site / "sw.js").read_text(encoding="utf-8")
+    digest = hashlib.sha256((worker + offline + json.dumps(offline_assets)).encode()).hexdigest()[:16]
+    (site / "sw.js").write_text(
+        worker.replace("__CACHE_NAME__", f"holicast-offline-{digest}").replace(
+            "__CACHE_ASSETS__", json.dumps(offline_assets)
+        ),
+        encoding="utf-8",
     )
-    for schema in schemas:
-        json.loads(schema)
+    scripts = set()
+    for document in site.rglob("*.html"):
+        html = document.read_text(encoding="utf-8")
+        for schema in re.findall(r'<script type="application/ld\+json">(.*?)</script>', html, re.S):
+            json.loads(schema)
+        scripts.update(re.findall(r"<script(?: type=\"application/ld\+json\")?>(.*?)</script>", html, re.S))
+    hashes = " ".join(
+        "'sha256-" + base64.b64encode(hashlib.sha256(script.encode()).digest()).decode() + "'"
+        for script in sorted(scripts)
+    )
     headers = f"""/*
-  Content-Security-Policy: default-src 'none'; script-src {hashes}; script-src-attr 'none'; style-src 'self'; style-src-attr 'none'; img-src 'self'; media-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'
+  Content-Security-Policy: default-src 'none'; script-src {hashes}; script-src-attr 'none'; worker-src 'self'; style-src 'self'; style-src-attr 'none'; img-src 'self'; media-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
@@ -63,6 +68,11 @@ def build(site):
   X-Frame-Options: DENY
 /assets/versioned/*
   Cache-Control: public, max-age=31536000, immutable
+/sw.js
+  Cache-Control: no-cache, must-revalidate
+  Content-Security-Policy: default-src 'none'; connect-src 'self'
+/offline.html
+  Cache-Control: no-cache, must-revalidate
 """
     stable_paths = [
         f"/assets/{asset.name}" for asset in sorted((site / "assets").iterdir()) if asset.is_file()
