@@ -22,6 +22,10 @@ The reproducible benchmark compares HoliCast with seasonal naive, calendar-free 
 
 ![Mobile documentation homepage](assets/mobile-preview.png)
 
+![Custom page not found screen](assets/404-preview.png)
+
+![Offline connection recovery screen](assets/offline-preview.png)
+
 ## Maintainer
 
 [Ahmer Shah](https://ahmershah.dev) · [Email](mailto:support@ahmershah.dev) · [Source code](https://github.com/ahmershahdev/holicast)

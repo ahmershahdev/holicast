@@ -56,4 +56,5 @@ Target: 2027-05-30. Installable, documented, citable.
 - [ ] Publish to PyPI with trusted publishing
 - [x] [Draft an upstream proposal](upstream-proposal.md) for the part that fits sktime; the owner decides whether to send it
 - [x] Screenshots, walkthrough video, portfolio page
+- [x] Repository handbook, architecture and workflow diagrams, custom error and offline pages
 - [ ] Tagged release v1.0.0 with a citation file
