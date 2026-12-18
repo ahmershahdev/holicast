@@ -6,6 +6,11 @@ const SECURITY_HEADERS = {
   "X-Frame-Options": "DENY",
 };
 
+const STATIC_PATHS = new Set([
+  "/offline.html", "/sw.js", "/robots.txt", "/sitemap.xml", "/sitemap.xml.gz",
+  "/llms.txt", "/llms-full.txt",
+]);
+
 function policy(scriptSource) {
   return [
     "default-src 'none'",
@@ -45,7 +50,7 @@ export default async function security(request, context) {
   }
 
   const pathname = new URL(request.url).pathname;
-  if (pathname.startsWith("/assets/") || pathname === "/offline.html" || request.method === "HEAD") {
+  if (pathname.startsWith("/assets/") || STATIC_PATHS.has(pathname)) {
     return;
   }
 
@@ -57,6 +62,14 @@ export default async function security(request, context) {
 
   const bytes = crypto.getRandomValues(new Uint8Array(16));
   const nonce = btoa(String.fromCharCode(...bytes));
+  const headers = secureHeaders(response.headers, `'nonce-${nonce}'`);
+  if (response.status === 404) headers.set("X-Robots-Tag", "noindex, follow");
+  for (const name of ["Content-Length", "Content-Encoding", "ETag", "Last-Modified", "Content-MD5", "Digest", "Content-Digest", "Repr-Digest"]) {
+    headers.delete(name);
+  }
+  if (request.method === "HEAD") {
+    return new Response(null, { status: response.status, statusText: response.statusText, headers });
+  }
   const html = (await response.text()).replaceAll(
     '<script type="application/ld+json">',
     `<script type="application/ld+json" nonce="${nonce}">`,
@@ -64,11 +77,6 @@ export default async function security(request, context) {
     '<script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});</script>',
     `<script nonce="${nonce}">if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});</script>`,
   );
-  const headers = secureHeaders(response.headers, `'nonce-${nonce}'`);
-  for (const name of ["Content-Length", "Content-Encoding", "ETag", "Last-Modified", "Content-MD5"]) {
-    headers.delete(name);
-  }
-
   return new Response(html, { status: response.status, statusText: response.statusText, headers });
 }
 

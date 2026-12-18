@@ -16,6 +16,7 @@ function context(status = 200) {
       "Content-Length": String(HTML.length),
       "ETag": '"old"',
       "Last-Modified": "Fri, 18 Dec 2026 00:00:00 GMT",
+      "Content-Digest": "sha-256=:original:",
     },
   }) };
 }
@@ -40,16 +41,28 @@ test("independent concurrent requests get matching fresh nonces", async () => {
     assert.equal(response.headers.get("ETag"), null);
     assert.equal(response.headers.get("Last-Modified"), null);
     assert.equal(response.headers.get("Content-Length"), null);
+    assert.equal(response.headers.get("Content-Digest"), null);
     return nonce;
   }));
   assert.equal(new Set(nonces).size, nonces.length);
 });
 
-test("asset and HEAD requests continue without transforming static responses", async () => {
+test("stable assets and machine-readable documents retain static delivery", async () => {
   const unused = { next: () => assert.fail("Static assets should continue directly") };
   assert.equal(await security(new Request("https://holicast.ahmershah.dev/assets/mark.svg"), unused), undefined);
   assert.equal(await security(new Request("https://holicast.ahmershah.dev/offline.html"), unused), undefined);
-  assert.equal(await security(new Request(request.url, { method: "HEAD" }), unused), undefined);
+  for (const path of ["sw.js", "robots.txt", "sitemap.xml", "sitemap.xml.gz", "llms.txt", "llms-full.txt"]) {
+    assert.equal(await security(new Request(request.url + path), unused), undefined);
+  }
+});
+
+test("HEAD uses fresh nonce policy, removes stale validators and returns no body", async () => {
+  const response = await security(new Request(request.url, { method: "HEAD" }), context());
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("Cache-Control"), "no-store");
+  assert.match(response.headers.get("Content-Security-Policy"), /script-src 'nonce-/);
+  assert.equal(response.headers.get("Content-Length"), null);
+  assert.equal(await response.text(), "");
 });
 
 test("write requests are refused and rate limiting is configured across routes", async () => {
@@ -68,6 +81,7 @@ test("non-HTML response is passed through and 404 status is preserved", async ()
   assert.equal(await security(request, { next: async () => sitemap }), sitemap);
   const missing = await security(request, context(404));
   assert.equal(missing.status, 404);
+  assert.equal(missing.headers.get("X-Robots-Tag"), "noindex, follow");
   assert.ok((await missing.text()).includes("nonce="));
 });
 
