@@ -6,16 +6,22 @@
   <title>{% if page and not page.is_homepage %}{{ page.title }} · HoliCast{% else %}HoliCast · Calendar-aware forecasting{% endif %}</title>
   {% set description = page.meta.description if page and page.meta.description else config.site_description %}
   <meta name="description" content="{{ description }}">
+  <meta name="robots" content="index, follow">
   {% if page and page.canonical_url %}<link rel="canonical" href="{{ page.canonical_url }}">{% endif %}
   <meta property="og:title" content="{% if page %}{{ page.title }} · {% endif %}HoliCast">
   <meta property="og:description" content="{{ description }}">
   <meta property="og:type" content="website">
+  <meta property="og:site_name" content="HoliCast">
   <meta property="og:url" content="{{ page.canonical_url if page else config.site_url }}">
   <meta property="og:image" content="https://holicast.ahmershah.dev/assets/social-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="HoliCast calendar-aware forecasting with three candidate holiday scenarios">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{% if page and not page.is_homepage %}{{ page.title }} · HoliCast{% else %}HoliCast · Calendar-aware forecasting{% endif %}">
+  <meta name="twitter:description" content="{{ description }}">
+  <meta name="twitter:image" content="https://holicast.ahmershah.dev/assets/social-card.png">
+  <meta name="twitter:image:alt" content="HoliCast calendar-aware forecasting with three candidate holiday scenarios">
   <meta name="theme-color" content="#f5f4ed">
   <link rel="icon" type="image/svg+xml" href="{{ 'assets/mark.svg' | url }}">
   <link rel="stylesheet" href="{{ 'assets/site.css' | url }}">

@@ -1,4 +1,5 @@
 import base64
+import gzip
 import hashlib
 import json
 import re
@@ -23,6 +24,7 @@ class Document(HTMLParser):
         self.headings = 0
         self.forms = 0
         self.canonical = None
+        self.meta = {}
 
     def handle_starttag(self, tag, attrs):
         attributes = dict(attrs)
@@ -32,6 +34,8 @@ class Document(HTMLParser):
             self.forms += 1
         if tag == "link" and attributes.get("rel") == "canonical":
             self.canonical = attributes.get("href")
+        if tag == "meta" and ("name" in attributes or "property" in attributes):
+            self.meta[attributes.get("name", attributes.get("property"))] = attributes.get("content")
         for name in ("src", "href"):
             if attributes.get(name):
                 self.links.append(attributes[name])
@@ -60,6 +64,10 @@ def test_site_metadata(tmp_path):
 
     sitemap = ElementTree.parse(site / "sitemap.xml")
     urls = {element.text for element in sitemap.findall(".//{*}loc")}
+    assert gzip.decompress((site / "sitemap.xml.gz").read_bytes()) == (site / "sitemap.xml").read_bytes()
+    assert not sitemap.findall(".//{*}lastmod")
+    canonical_urls = set()
+    descriptions = set()
     for page in site.rglob("*.html"):
         html = page.read_text(encoding="utf-8")
         assert not re.search(r"\sstyle\s*=", html)
@@ -72,6 +80,20 @@ def test_site_metadata(tmp_path):
         else:
             assert document.canonical in urls
             assert document.canonical.startswith(DOMAIN)
+            assert document.canonical == DOMAIN + page.relative_to(site).as_posix().removesuffix("index.html")
+            assert document.canonical not in canonical_urls
+            canonical_urls.add(document.canonical)
+            meta = document.meta
+            assert meta["description"] and meta["description"] not in descriptions
+            descriptions.add(meta["description"])
+            assert meta["robots"] == "index, follow"
+            assert meta["og:url"] == document.canonical
+            assert meta["og:title"] and meta["og:description"] == meta["description"]
+            assert meta["og:site_name"] == "HoliCast"
+            assert meta["twitter:card"] == "summary_large_image"
+            assert meta["twitter:image"] == meta["og:image"]
+            assert meta["twitter:description"] == meta["og:description"]
+            assert meta["twitter:image:alt"] and meta["og:image:alt"]
             schemas = re.findall(r'<script type="application/ld\+json">(.*?)</script>', html, re.S)
             assert schemas
             assert any(json.loads(schema)["@type"] == "SoftwareSourceCode" for schema in schemas)
@@ -104,6 +126,10 @@ def test_site_metadata(tmp_path):
     assert "assets/versioned/mark." in index
     assert all(not url.endswith("/404.html") for url in urls)
     assert all(not url.endswith("/offline.html") for url in urls)
+    assert canonical_urls == urls
+    llms = (site / "llms.txt").read_text(encoding="utf-8")
+    assert set(re.findall(r"\]\((https://holicast\.ahmershah\.dev/[^)]+)\)", llms)) <= urls
+    assert "HoliCast" in (site / "llms-full.txt").read_text(encoding="utf-8")
     registration = re.search(r"<script>(.*?)</script>", index, re.S).group(1)
     digest = base64.b64encode(hashlib.sha256(registration.encode()).digest()).decode()
     assert f"'sha256-{digest}'" in headers

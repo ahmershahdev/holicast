@@ -6,11 +6,15 @@ description: HoliCast documentation security, request-specific Content Security 
 
 The documentation is static HTML, CSS and SVG with a service worker for offline navigation. It has no authentication, write endpoints, database or API credentials. The static build emits a restrictive Content Security Policy with SHA-256 hashes for JSON-LD and the offline registration script. Forms, framing, unauthorized scripts and external connections are blocked. The generated `_headers` file configures supported static hosts.
 
+Cross-site requests cannot mutate application state. The edge rejects methods other than GET and HEAD, and the page CSP blocks form submissions. SQL injection has no database query surface in this project. Benchmark inputs are local CSV files, with scoped output directories and verified downloads.
+
 ## Netlify delivery
 
-The `security.js` edge function rejects HTTP write methods, adds a cryptographically random 128-bit nonce to the JSON-LD script on every HTML GET response, and applies the matching CSP response header. Each response receives its own nonce, including concurrent requests. Transformed HTML uses `no-store`, and original validators and body length are removed after transformation. Static assets are served directly with the generated headers.
+The `security.js` edge function rejects HTTP write methods, adds a cryptographically random 128-bit nonce to the JSON-LD and service-worker registration scripts on every HTML GET response, and applies the matching CSP response header. Each response receives its own nonce, including concurrent requests. HTML GET and HEAD responses use `no-store`, and original validators, digests and body length are removed after transformation. Static assets and machine-readable resources are served directly with the generated headers. HTTP 404 and offline documents carry no-index directives.
 
 Netlify's managed rate-limit rule targets all paths, with a 300-request limit per 60 seconds aggregated by IP and domain. Enforcement is distributed by the host. The live deployment log must confirm the rule and its activation. [Netlify rate limiting](https://docs.netlify.com/manage/security/secure-access-to-sites/rate-limiting/).
+
+Netlify's CDN negotiates gzip and Brotli compression for supported assets and uses Pretty URLs for directory-based documentation. Verify the actual compression, redirects, rate-limit responses, TLS and CDN cache behavior on the production domain after deployment. [Netlify compression](https://www.netlify.com/blog/2020/05/20/gain-instant-performance-boosts-as-brotli-comes-to-netlify-edge/).
 
 ## Caching
 

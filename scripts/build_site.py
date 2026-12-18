@@ -2,6 +2,7 @@
 
 import argparse
 import base64
+import gzip
 import hashlib
 import json
 import re
@@ -39,6 +40,10 @@ def build(site):
         [sys.executable, "-m", "mkdocs", "build", "--strict", "--site-dir", str(site)], check=True
     )
     fingerprint_assets(site)
+    sitemap = site / "sitemap.xml"
+    xml = re.sub(r"(?m)^\s*<lastmod>[^<]+</lastmod>\s*\n", "\n", sitemap.read_text(encoding="utf-8"))
+    sitemap.write_bytes(xml.encode())
+    (site / "sitemap.xml.gz").write_bytes(gzip.compress(xml.encode(), mtime=0))
     offline = (site / "offline.html").read_text(encoding="utf-8")
     offline_assets = ["/offline.html", *sorted(set(re.findall(r'(/assets/versioned/[^"]+)', offline)))]
     worker = (site / "sw.js").read_text(encoding="utf-8")
@@ -73,6 +78,10 @@ def build(site):
   Content-Security-Policy: default-src 'none'; connect-src 'self'
 /offline.html
   Cache-Control: no-cache, must-revalidate
+  X-Robots-Tag: noindex, follow
+/404.html
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, follow
 """
     stable_paths = [
         f"/assets/{asset.name}" for asset in sorted((site / "assets").iterdir()) if asset.is_file()
