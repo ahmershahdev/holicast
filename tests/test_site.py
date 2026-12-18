@@ -25,6 +25,7 @@ class Document(HTMLParser):
         self.forms = 0
         self.canonical = None
         self.meta = {}
+        self.scrollable = []
 
     def handle_starttag(self, tag, attrs):
         attributes = dict(attrs)
@@ -32,6 +33,8 @@ class Document(HTMLParser):
             self.headings += 1
         if tag == "form":
             self.forms += 1
+        if tag in ("table", "pre"):
+            self.scrollable.append(attributes.get("tabindex"))
         if tag == "link" and attributes.get("rel") == "canonical":
             self.canonical = attributes.get("href")
         if tag == "meta" and ("name" in attributes or "property" in attributes):
@@ -74,6 +77,7 @@ def test_site_metadata(tmp_path):
         document = Document()
         document.feed(html)
         assert document.headings == 1 and document.forms == 0
+        assert all(value == "0" for value in document.scrollable), page
         if page.name in ("404.html", "offline.html"):
             assert 'content="noindex, follow"' in html
             assert "<script" not in html

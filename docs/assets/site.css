@@ -34,7 +34,9 @@ a {
   text-underline-offset:4px;
 }
 
-a:focus-visible {
+a:focus-visible,
+.document table:focus-visible,
+.document pre:focus-visible {
   outline:3px solid #477a43;
   outline-offset:5px;
 }
