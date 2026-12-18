@@ -158,7 +158,7 @@ The German backtest shows lower holiday and near-holiday error for HoliCast than
 | Reproducibility | uv, Hatchling, SHA-256, filelock |
 | Testing | pytest, Hypothesis, Ruff, mypy, Node.js test runner |
 | Documentation | MkDocs, semantic HTML, CSS, SVG, service worker |
-| Delivery | GitHub Actions, Netlify edge functions |
+| Delivery | GitHub Actions, Cloudflare Workers, Netlify edge functions |
 
 ## Development workflow
 
@@ -206,6 +206,8 @@ Follow [AGENTS.md](AGENTS.md) for repository conventions. Test changes offline w
 </table>
 
 The custom MkDocs theme supports responsive layouts, structured metadata and connection recovery after an initial successful online visit. View the [walkthrough](docs/assets/walkthrough.mp4) and the [project portfolio](docs/portfolio.md).
+
+[Portfolio project](https://ahmershah.dev/projects/holicast) · [Narrated walkthrough (1:16)](https://ahmershah.dev/projects/holicast/walkthrough-720.mp4) · [Case study](https://ahmershah.dev/blogs/holicast-case-study-calendar-aware-forecasting) · [Technical article](https://ahmershah.dev/blogs/a-holiday-date-is-not-enough-for-a-forecast)
 
 ## Roadmap
 

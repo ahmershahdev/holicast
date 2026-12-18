@@ -26,6 +26,12 @@ The reproducible benchmark compares HoliCast with seasonal naive, calendar-free 
 
 ![Offline connection recovery screen](assets/offline-preview.png)
 
+## Portfolio resources
+
+[Portfolio project](https://ahmershah.dev/projects/holicast) · [Narrated walkthrough (1:16)](https://ahmershah.dev/projects/holicast/walkthrough-720.mp4) · [Case study](https://ahmershah.dev/blogs/holicast-case-study-calendar-aware-forecasting) · [Technical article](https://ahmershah.dev/blogs/a-holiday-date-is-not-enough-for-a-forecast)
+
+The narrated portfolio walkthrough covers the architecture, actual benchmark results and limitations, including the Turkish market series where seasonal naive performed best.
+
 ## Maintainer
 
 [Ahmer Shah](https://ahmershah.dev) · [Email](mailto:support@ahmershah.dev) · [Source code](https://github.com/ahmershahdev/holicast)
