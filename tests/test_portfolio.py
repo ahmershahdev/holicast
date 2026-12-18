@@ -18,6 +18,11 @@ def test_readme_visuals_and_links():
     assert '<div align="center">' in readme
     assert 'src="docs/assets/mark.svg"' in readme
     assert "support@ahmershah.dev" in readme
+    gallery = re.search(r'<table align="center">(.*?)</table>', readme, re.S).group(1)
+    rows = re.findall(r"<tr>(.*?)</tr>", gallery, re.S)
+    assert len(rows) == 2
+    assert all(len(re.findall(r"<td\b", row)) == 2 for row in rows)
+    assert len(re.findall(r'<img src="docs/assets/[^"]+-preview\.png"', gallery)) == 4
     for diagram in ("flowchart LR", "sequenceDiagram", "erDiagram"):
         assert diagram in readme
     local_links = re.findall(r'(?:(?:href|src)="|\]\()((?:docs/|LICENSE|AGENTS\.md|CITATION\.cff)[^"\s)]*)', readme)

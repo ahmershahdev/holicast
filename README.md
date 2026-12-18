@@ -17,10 +17,6 @@ HoliCast adds reusable, sktime-compatible holiday features to existing forecasti
 
 This open-source research project supports the European Summer of Code portfolio. It includes point-in-time calendar observations, stable feature columns, uncertainty scenarios and reproducible evaluation. The library is in development preview and can be installed from source.
 
-<div align="center">
-  <img src="docs/assets/desktop-preview.png" alt="HoliCast documentation homepage" width="900">
-</div>
-
 ## Features
 
 | Component | Purpose |
@@ -182,11 +178,16 @@ Follow [AGENTS.md](AGENTS.md) for repository conventions. Test changes offline w
 
 ## Documentation experience
 
-<div align="center">
-  <img src="docs/assets/mobile-preview.png" alt="Mobile documentation homepage" width="220">
-  <img src="docs/assets/404-preview.png" alt="Custom page not found screen" width="540">
-  <img src="docs/assets/offline-preview.png" alt="Offline connection recovery screen" width="540">
-</div>
+<table align="center">
+  <tr>
+    <td align="center" width="50%"><img src="docs/assets/desktop-preview.png" alt="Desktop documentation homepage" width="420"><br><strong>Desktop</strong></td>
+    <td align="center" width="50%"><img src="docs/assets/mobile-preview.png" alt="Mobile documentation homepage" width="150"><br><strong>Mobile</strong></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><img src="docs/assets/404-preview.png" alt="Custom page not found screen" width="420"><br><strong>404 recovery</strong></td>
+    <td align="center" width="50%"><img src="docs/assets/offline-preview.png" alt="Offline connection recovery screen" width="420"><br><strong>Offline recovery</strong></td>
+  </tr>
+</table>
 
 The custom MkDocs theme supports responsive layouts, structured metadata and connection recovery after an initial successful online visit. View the [walkthrough](docs/assets/walkthrough.mp4) and the [project portfolio](docs/portfolio.md).
 
