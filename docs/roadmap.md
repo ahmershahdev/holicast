@@ -58,4 +58,5 @@ Target: 2027-05-30. Installable, documented, citable.
 - [x] Screenshots, walkthrough video, portfolio page
 - [x] Repository handbook, architecture and workflow diagrams, custom error and offline pages
 - [x] Automated browser, accessibility, smoke and concurrent stress testing
+- [x] [Development preview v0.1.0](https://github.com/ahmershahdev/holicast/releases/tag/v0.1.0) with wheel, source archive and checksums
 - [ ] Tagged release v1.0.0 with a citation file

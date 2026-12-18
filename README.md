@@ -8,7 +8,7 @@
     <img src="https://img.shields.io/badge/Python-3.11%E2%80%933.14-316B88" alt="Python 3.11–3.14">
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-BSD--3--Clause-173B31" alt="BSD-3-Clause license"></a>
   </p>
-  <p><a href="https://holicast.ahmershah.dev/">Documentation</a> · <a href="https://github.com/ahmershahdev/holicast/wiki">Project wiki</a> · <a href="docs/benchmarks.md">Benchmarks</a> · <a href="docs/roadmap.md">Roadmap</a></p>
+  <p><a href="https://holicast.ahmershah.dev/">Documentation</a> · <a href="https://github.com/ahmershahdev/holicast/releases">Releases</a> · <a href="https://github.com/ahmershahdev/holicast/wiki">Project wiki</a> · <a href="docs/benchmarks.md">Benchmarks</a> · <a href="docs/roadmap.md">Roadmap</a></p>
 </div>
 
 ## Overview
@@ -32,6 +32,14 @@ This open-source research project supports the European Summer of Code portfolio
 Feature columns stay fixed across fit and transform. Historical evaluation accepts dated calendar records to prevent future confirmations from leaking into features.
 
 ## Getting started
+
+Install the [v0.1.0 development preview](https://github.com/ahmershahdev/holicast/releases/tag/v0.1.0) directly from GitHub.
+
+```bash
+python -m pip install https://github.com/ahmershahdev/holicast/releases/download/v0.1.0/holicast-0.1.0-py3-none-any.whl
+```
+
+For development and reproducible benchmarks, clone the repository and install the locked dependencies.
 
 ```bash
 git clone https://github.com/ahmershahdev/holicast.git
@@ -207,9 +215,9 @@ The custom MkDocs theme supports responsive layouts, structured metadata and con
 | M2 · Open-data benchmarks | 2027-03-14 | Implemented |
 | M3 · Uncertain holiday dates | 2027-04-11 | Implemented |
 | M4 · Shared effects and markets | 2027-05-09 | Implemented |
-| M5 · Documentation and release | 2027-05-30 | Publication and release pending |
+| M5 · Documentation and release | 2027-05-30 | v0.1.0 preview released |
 
-See the [detailed roadmap](docs/roadmap.md). A tagged release and PyPI trusted publishing are pending. The configured documentation domain is `holicast.ahmershah.dev`.
+See the [detailed roadmap](docs/roadmap.md). The stable v1.0.0 release and PyPI trusted publishing are pending. The documentation is available at [holicast.ahmershah.dev](https://holicast.ahmershah.dev/).
 
 ## License and maintainer
 
