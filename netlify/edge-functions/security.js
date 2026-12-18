@@ -1,4 +1,4 @@
-const SECURITY_HEADERS = {
+export const SECURITY_HEADERS = {
   "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "strict-origin-when-cross-origin",
   "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
@@ -11,7 +11,7 @@ const STATIC_PATHS = new Set([
   "/llms.txt", "/llms-full.txt",
 ]);
 
-function policy(scriptSource) {
+export function policy(scriptSource) {
   return [
     "default-src 'none'",
     `script-src ${scriptSource}`,

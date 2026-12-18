@@ -35,3 +35,9 @@ This test network is private. The test traffic never targets an external service
 The final local 2026-12-18 run passed all five browser users, 45 canonical-page visits and 22 automated accessibility checks, with 200 successful nonce-checked stress requests and 1,650 rate-limit probes. The emulated rule returned 623 rate-limit responses. The highest observed per-user 95th-percentile stress latency was 767 milliseconds. These measurements describe the local test deployment.
 
 Report security concerns privately to [support@ahmershah.dev](mailto:support@ahmershah.dev).
+
+## Cloudflare production delivery
+
+The production domain is configured in `wrangler.toml`. Cloudflare Workers Static Assets serves the built site through `cloudflare/worker.mjs`, which uses the shared nonce security handler, rejects writes, preserves clean directory URLs and applies the cache rules. The Cloudflare rate-limiting binding has a 300-request threshold per IP per 60 seconds in each Cloudflare location. Limits are approximate and distributed. [Cloudflare rate limiting](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/).
+
+To deploy from a clean checkout, build the site with `python scripts/build_site.py` and run `npx --yes wrangler@4.176.0 deploy` using an authenticated Cloudflare account with Worker and custom-domain permissions. The configured route provisions the DNS record and certificate for the custom domain. Check HTTPS, redirects, nonce headers, compression and the sitemap after deployment.
