@@ -163,6 +163,14 @@ uv run python scripts/build_site.py
 uv build
 ```
 
+Run the five-user Playwright smoke and stress audit with Docker Desktop or Docker Engine and Compose running.
+
+```bash
+uv run python scripts/browser_audit.py
+```
+
+The private HTTPS test deployment checks all documentation routes at five viewport widths, keyboard navigation, offline recovery, security headers, Brotli and gzip, and the locally emulated rate limit. It removes its test containers, network and certificate volume on exit.
+
 ```mermaid
 flowchart LR
     A["Feature branch"] --> B["Local lint, types and tests"]

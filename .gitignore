@@ -153,6 +153,7 @@ activemq-data/
 .env
 .envrc
 .venv
+/tests/browser/node_modules/
 env/
 venv/
 ENV/

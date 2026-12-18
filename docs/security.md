@@ -26,4 +26,12 @@ The service worker precaches only the script-free offline page and its fingerpri
 
 Run `node --test tests/edge-security.test.mjs` to verify nonce isolation, response headers, method rejection and rate-limit configuration locally. The provider's actual rate-limit enforcement is verified after deployment.
 
+## Browser and stress audit
+
+Run `python scripts/browser_audit.py` with Docker Engine and Compose available. The harness builds the static site, deploys it to a private HTTPS test container, and launches five independent Playwright user containers at 320, 390, 768, 1024 and 1440 pixel viewport widths. It uses the actual edge handler and generated static headers, a temporary test certificate, and locally emulated CDN compression and per-IP rate limiting. Each user follows documentation routes, tests recovery from a wrong URL and an interrupted connection, checks security headers and methods, validates compressed assets, and makes a bounded concurrent request workload. The mobile and desktop profiles also run automated WCAG A/AA accessibility checks.
+
+This test network is private. The test traffic never targets an external service. Provider enforcement, production TLS, DNS and CDN compression still require verification on an actual deployment.
+
+The final local 2026-12-18 run passed all five browser users, 45 canonical-page visits and 22 automated accessibility checks, with 200 successful nonce-checked stress requests and 1,650 rate-limit probes. The emulated rule returned 623 rate-limit responses. The highest observed per-user 95th-percentile stress latency was 767 milliseconds. These measurements describe the local test deployment.
+
 Report security concerns privately to [support@ahmershah.dev](mailto:support@ahmershah.dev).

@@ -10,6 +10,8 @@ theme:
     - 404.html
     - offline.html
 plugins: []
+hooks:
+  - scripts/site_hooks.py
 nav:
   - Overview: index.md
   - Getting started: guide.md

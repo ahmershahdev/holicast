@@ -1,0 +1,33 @@
+services:
+  web:
+    build: .
+    image: holicast-browser-audit:1.66.0
+    command: ["node", "/audit/tests/browser/server.mjs"]
+    volumes:
+      - ../../site:/audit/site:ro
+      - ../../netlify/edge-functions/security.js:/audit/netlify/edge-functions/security.js:ro
+      - tls:/audit/tls
+    environment:
+      NODE_EXTRA_CA_CERTS: /audit/tls/cert.pem
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('https://127.0.0.1:8793/robots.txt').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 8s
+      retries: 12
+  user:
+    image: holicast-browser-audit:1.66.0
+    command: ["node", "/audit/tests/browser/client.mjs"]
+    shm_size: 256mb
+    environment:
+      HOLICAST_URL: https://web:8793
+      NODE_EXTRA_CA_CERTS: /audit/tls/cert.pem
+    volumes:
+      - tls:/audit/tls:ro
+    depends_on:
+      web:
+        condition: service_healthy
+networks:
+  default:
+    internal: true
+volumes:
+  tls:
