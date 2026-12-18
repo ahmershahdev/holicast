@@ -4,11 +4,13 @@ description: Install HoliCast, transform time series and build weighted holiday 
 
 # Getting started
 
-Install the local package in a Python environment.
+Install the [v0.1.0 development preview](https://github.com/ahmershahdev/holicast/releases/tag/v0.1.0) in a Python environment.
 
 ```bash
-pip install -e .
+python -m pip install https://github.com/ahmershahdev/holicast/releases/download/v0.1.0/holicast-0.1.0-py3-none-any.whl
 ```
+
+For development from a cloned checkout, use `python -m pip install -e ".[dev]"`.
 
 ## Transform your time series
 

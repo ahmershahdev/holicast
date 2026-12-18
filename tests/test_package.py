@@ -14,3 +14,6 @@ def test_release_metadata():
     assert project["maintainers"][0]["email"] == "support@ahmershah.dev"
     assert project["urls"]["Homepage"] == "https://holicast.ahmershah.dev"
     assert "version: " + project["version"] in Path("CITATION.cff").read_text(encoding="utf-8")
+    wheel = f"holicast-{project['version']}-py3-none-any.whl"
+    for path in (Path("README.md"), Path("docs/guide.md")):
+        assert f"releases/download/v{project['version']}/{wheel}" in path.read_text(encoding="utf-8")
