@@ -43,4 +43,4 @@ jobs:
         with:
           node-version: '22'
           package-manager-cache: false
-      - run: node --test tests/edge-security.test.mjs
+      - run: node --test tests/edge-security.test.mjs tests/cloudflare-security.test.mjs
