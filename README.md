@@ -11,6 +11,12 @@
   <p><a href="https://holicast.ahmershah.dev/">Documentation</a> · <a href="https://github.com/ahmershahdev/holicast/releases">Releases</a> · <a href="https://github.com/ahmershahdev/holicast/wiki">Project wiki</a> · <a href="docs/benchmarks.md">Benchmarks</a> · <a href="docs/roadmap.md">Roadmap</a></p>
 </div>
 
+## Source mirrors
+
+[GitLab](https://gitlab.com/ahmershahdev/holicast) · [Codeberg](https://codeberg.org/ahmershahdev/holicast) · [Bitbucket](https://bitbucket.org/ahmershahdev/holicast)
+
+These repositories preserve the GitHub source history and v0.1.0 tag. GitHub is the canonical source and release archive.
+
 ## Overview
 
 HoliCast adds reusable, sktime-compatible holiday features to existing forecasting models. Ramadan changes demand over a month, Eid can shift with local moon sightings, and market holidays can close an exchange for several consecutive days. Forecasting around these events requires features for periods and the information available at each forecast origin.
@@ -219,7 +225,7 @@ The custom MkDocs theme supports responsive layouts, structured metadata and con
 | M4 · Shared effects and markets | 2027-05-09 | Implemented |
 | M5 · Documentation and release | 2027-05-30 | v0.1.0 preview released |
 
-See the [detailed roadmap](docs/roadmap.md). The stable v1.0.0 release and PyPI trusted publishing are pending. The documentation is available at [holicast.ahmershah.dev](https://holicast.ahmershah.dev/).
+See the [detailed roadmap](docs/roadmap.md). The repository is being archived at the v0.1.0 development preview. The stable v1.0.0 release and PyPI trusted publishing remain unfinished. The documentation is available at [holicast.ahmershah.dev](https://holicast.ahmershah.dev/).
 
 ## License and maintainer
 

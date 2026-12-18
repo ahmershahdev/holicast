@@ -31,6 +31,13 @@ def test_readme_visuals_and_links():
     ):
         assert url in readme
         assert url in Path("docs/portfolio.md").read_text(encoding="utf-8")
+    for url in (
+        "https://gitlab.com/ahmershahdev/holicast",
+        "https://codeberg.org/ahmershahdev/holicast",
+        "https://bitbucket.org/ahmershahdev/holicast",
+    ):
+        assert url in readme
+        assert url in Path("docs/portfolio.md").read_text(encoding="utf-8")
     for diagram in ("flowchart LR", "sequenceDiagram", "erDiagram"):
         assert diagram in readme
     local_links = re.findall(r'(?:(?:href|src)="|\]\()((?:docs/|LICENSE|AGENTS\.md|CITATION\.cff)[^"\s)]*)', readme)

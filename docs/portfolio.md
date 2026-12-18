@@ -32,6 +32,12 @@ The reproducible benchmark compares HoliCast with seasonal naive, calendar-free 
 
 The narrated portfolio walkthrough covers the architecture, actual benchmark results and limitations, including the Turkish market series where seasonal naive performed best.
 
+## Source mirrors
+
+[GitLab](https://gitlab.com/ahmershahdev/holicast) · [Codeberg](https://codeberg.org/ahmershahdev/holicast) · [Bitbucket](https://bitbucket.org/ahmershahdev/holicast)
+
+The mirrors preserve the GitHub source history and release tag.
+
 ## Maintainer
 
 [Ahmer Shah](https://ahmershah.dev) · [Email](mailto:support@ahmershah.dev) · [Source code](https://github.com/ahmershahdev/holicast)
