@@ -32,6 +32,6 @@ Run `python scripts/browser_audit.py` with Docker Engine and Compose available. 
 
 This test network is private. The test traffic never targets an external service. Provider enforcement, production TLS, DNS and CDN compression still require verification on an actual deployment.
 
-The local 2026-12-18 run passed all five browser users, 45 canonical-page visits and 22 automated accessibility checks, with 200 successful nonce-checked stress requests and 1,650 rate-limit probes. The emulated rule returned 346 rate-limit responses. The highest observed per-user 95th-percentile stress latency was 1.19 seconds while the Python test suite also ran. These measurements describe the local test deployment.
+The final local 2026-12-18 run passed all five browser users, 45 canonical-page visits and 22 automated accessibility checks, with 200 successful nonce-checked stress requests and 1,650 rate-limit probes. The emulated rule returned 623 rate-limit responses. The highest observed per-user 95th-percentile stress latency was 767 milliseconds. These measurements describe the local test deployment.
 
 Report security concerns privately to [support@ahmershah.dev](mailto:support@ahmershah.dev).

@@ -35,8 +35,7 @@ a {
 }
 
 a:focus-visible,
-.document table:focus-visible,
-.document pre:focus-visible {
+.scroll-region:focus-visible {
   outline:3px solid #477a43;
   outline-offset:5px;
 }
@@ -333,11 +332,14 @@ aside .sub {
   font-size:20px;
 }
 
+.scroll-region {
+  overflow-x:auto;
+  margin:1em 0;
+}
+
 .document table {
   border-collapse:collapse;
   width:100%;
-  display:block;
-  overflow-x:auto;
   font-size:15px;
 }
 
@@ -352,7 +354,8 @@ aside .sub {
   color:var(--paper);
   padding:20px;
   border-radius:8px;
-  overflow-x:auto;
+  min-width:max-content;
+  margin:0;
   font-size:14px;
   line-height:1.6;
 }

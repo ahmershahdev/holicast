@@ -14,7 +14,7 @@ const base = "https://localhost";
 const keyDirectory = await mkdtemp(resolve(tmpdir(), "holicast-audit-"));
 const keyPath = resolve(keyDirectory, "key.pem");
 const certPath = "/audit/tls/cert.pem";
-execFileSync("openssl", ["req", "-x509", "-newkey", "rsa:2048", "-nodes",
+execFileSync("/usr/bin/openssl", ["req", "-x509", "-newkey", "rsa:2048", "-nodes",
   "-keyout", keyPath, "-out", certPath, "-days", "1", "-subj", "/CN=web",
   "-addext", "subjectAltName=DNS:web,DNS:localhost,IP:127.0.0.1"], { stdio: "ignore" });
 const headerSource = await readFile(resolve(root, "_headers"), "utf8");
