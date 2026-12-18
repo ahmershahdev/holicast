@@ -57,4 +57,5 @@ Target: 2027-05-30. Installable, documented, citable.
 - [x] [Draft an upstream proposal](upstream-proposal.md) for the part that fits sktime; the owner decides whether to send it
 - [x] Screenshots, walkthrough video, portfolio page
 - [x] Repository handbook, architecture and workflow diagrams, custom error and offline pages
+- [x] Automated browser, accessibility, smoke and concurrent stress testing
 - [ ] Tagged release v1.0.0 with a citation file

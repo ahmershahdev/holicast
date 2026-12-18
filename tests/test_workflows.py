@@ -33,3 +33,15 @@ def test_publishing_is_explicit_and_serialized():
     assert publish["if"] == "github.ref == 'refs/heads/main'"
     assert publish["environment"]["name"].casefold() == "pypi"
     assert publish["permissions"] == {"contents": "read", "id-token": "write"}
+
+
+def test_browser_audit_is_private_and_reproducible():
+    compose = yaml.safe_load(Path("tests/browser/compose.yml").read_text(encoding="utf-8"))
+    assert compose["networks"]["default"]["internal"] is True
+    assert all("ports" not in service for service in compose["services"].values())
+    assert compose["services"]["user"]["depends_on"]["web"]["condition"] == "service_healthy"
+    assert compose["services"]["user"]["environment"]["HOLICAST_URL"].startswith("https://")
+    dockerfile = Path("tests/browser/Dockerfile").read_text(encoding="utf-8")
+    assert re.search(r"^FROM .*@sha256:[a-f0-9]{64}$", dockerfile, re.M)
+    assert "RUN npm ci --ignore-scripts" in dockerfile
+    assert "USER pwuser" in dockerfile
