@@ -55,7 +55,7 @@ Target: 2027-05-30. Installable, documented, citable.
 - [x] MkDocs site with a guide, API reference and the benchmark report
 - [ ] Publish to PyPI with trusted publishing
 - [x] [Draft an upstream proposal](upstream-proposal.md) for the part that fits sktime; the owner decides whether to send it
-- [x] Screenshots, walkthrough video, portfolio page
+- [x] Screenshots, narrated walkthrough, portfolio page, technical article and case study
 - [x] Repository handbook, architecture and workflow diagrams, custom error and offline pages
 - [x] Automated browser, accessibility, smoke and concurrent stress testing
 - [x] [Development preview v0.1.0](https://github.com/ahmershahdev/holicast/releases/tag/v0.1.0) with wheel, source archive and checksums

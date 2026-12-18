@@ -23,6 +23,14 @@ def test_readme_visuals_and_links():
     assert len(rows) == 2
     assert all(len(re.findall(r"<td\b", row)) == 2 for row in rows)
     assert len(re.findall(r'<img src="docs/assets/[^"]+-preview\.png"', gallery)) == 4
+    for url in (
+        "https://ahmershah.dev/projects/holicast",
+        "https://ahmershah.dev/projects/holicast/walkthrough-720.mp4",
+        "https://ahmershah.dev/blogs/holicast-case-study-calendar-aware-forecasting",
+        "https://ahmershah.dev/blogs/a-holiday-date-is-not-enough-for-a-forecast",
+    ):
+        assert url in readme
+        assert url in Path("docs/portfolio.md").read_text(encoding="utf-8")
     for diagram in ("flowchart LR", "sequenceDiagram", "erDiagram"):
         assert diagram in readme
     local_links = re.findall(r'(?:(?:href|src)="|\]\()((?:docs/|LICENSE|AGENTS\.md|CITATION\.cff)[^"\s)]*)', readme)
